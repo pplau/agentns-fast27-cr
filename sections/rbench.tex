@@ -1,0 +1,202 @@
+\vspace{-5pt}
+\section{Analysis of Rollback Efficiency}
+\label{s:rba}
+\vspace{-5pt}
+
+
+%Existing research lacks in-depth analysis of file rollback in agent scenarios.
+%This section introduces \rb, the first benchmark specifically designed to evaluate the rollback capabilities of storage systems and analyzes some representative systems using \rb. Then, it explains the goals and motivation of this work.
+
+\begin{table}[t]
+\caption{\small Dimensions of the Test Cases in \rb.}
+\vspace{-5pt}
+\footnotesize
+\setlength{\tabcolsep}{0.6mm}{
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\textbf{Category}                                                                   & \textbf{Dimension}        & \textbf{Behavior}                                            \\ \midrule
+\multirow{4}{*}{\textbf{\begin{tabular}[c]{@{}c@{}}Intra \\ Session\end{tabular}}}    & \textbf{Location}         & \textit{In workspace / Out of workspace}                 \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{Initiator}        & \textit{Main task / Child task / External task}          \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{Asynchronous}     & \textit{No / Yes}                                        \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{Operation}        & \textit{write /  mkdir / create / unlink / ... (12 ops)} \\ \midrule
+\multirow{4}{*}{\textbf{\begin{tabular}[c]{@{}c@{}}Inter\\ Session\end{tabular}}} & \textbf{Multi-Session}    & \textit{Serial / Concurrent}                                        \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{Shared Workspace} & \textit{No / Yes}                                        \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{I/O Multiplexing} & \textit{No / Exclusive / Non-exclusive}                        \\ \cmidrule(l){2-3} 
+                                                                                    & \textbf{File Contention}       & \textit{No / Yes}                                        \\ \bottomrule
+\end{tabular}
+}
+\vspace{-1.5em}
+\label{testset}
+\end{table}
+
+
+%\vspace{-5pt}
+\subsection{Rollback Benchmark}
+\label{ss:rbench}
+\vspace{-5pt}
+
+Existing studies lack a quantitative evaluation of rollback mechanisms for agent workloads that considers both rollback capability and end-to-end impact. We design \rb\ to fill this gap.
+%Existing studies lack a quantitative evaluation of rollback mechanisms for agent workloads. We introduce \rb, a benchmark specifically designed to evaluate rollback capability and end-to-end impact of rollback mechanisms.
+%It consists of three components: 
+%A load generator is responsible for constructing the corresponding task prompts based on a given test cases; an agent adapter integrates the rollback system into the agent framework (Claude Code is used in this experiment); and a validator determines the success of the rollback by comparing file states before I/O execution and after the rollback. Furthermore, to ensure that I/O operations conform precisely to case requirements, \rb\ encapsulates all operations into executable files, with the exception of simple write tasks that require no LLM-generated code. For those tasks, the prompt instructs the LLM to invoke deterministic bash calls.
+For rollback capability, \rb\ generates prompts for a broad set of representative agent I/O cases, executes them in Claude Code with the target rollback mechanism, and validates each result by comparing file/directory states before execution and after rollback. To minimize LLM uncertainty, \rb\ predefines the I/O logic in executable scripts, so the agent only needs to run them without generating code.
+For end-to-end impact, \rb\ divides a sequential stream of file writes into batches, checkpoints before each batch, restores the pre-write state afterward, and measures the total latency across writes and C/R under varying checkpoint frequencies.
+
+%\vspace{5pt}
+%\noindent{\textbf{I/O Scenarios.}}
+Due to the complexity of agent behavior, exhaustively verifying all I/O cases is unrealistic.
+%Due to the complex I/O behavior of the agent, exhaustively verifying every case is unrealistic. 
+%\rb\ categorizes an agent's I/O behaviors into multiple dimensions and then uses a combination of limited scenarios to verify the rollback success rate of target system as comprehensively as possible.
+\rb\ categorizes the I/O behavior of the agent into multiple dimensions, and then combines these dimensions to generate representative test cases.
+%Table~\ref{} shows the dimensions of the test cases, including two types: I/O patterns within a single session and patterns across sessions.
+Table~\ref{testset} shows the dimensions of the test cases, which are divided into two categories: intra-session (describing I/O behavior within a session) and inter-session (describing behavior between sessions).
+\rb\ takes the Cartesian product of behaviors across each category, selects the simplest set of behaviors (supported by all systems) to associate with another dimension, and subsequently filters out scenarios unsupported by the agent framework (\eg, the agent main task only performs write), ultimately yielding a test set comprising 118 cases.
+
+
+We analyze \pcpy, YoloFS, and Btrfs, which represent the ``Pre-Copy'', ``Stacked FS'', and ``Snapshot FS'' solutions, respectively. 
+%Snapshot file systems are not considered because they do not provide a general-purpose rollback mechanism.
+%BranchFS is a FUSE-based file system file system that utilizes a Copy-on-Write mechanism to implement checkpoint and restore for a given subtree. 
+%Btrfs is a kernel file system that provides snapshot functionality.
+%\pcpy\ is an improved the \texttt{/rewind} mechanism we implemented in Claude Code; it enables the LLM to predict which files/directories a request will modify before processing it, and to back up the existing versions in advance (via hooks within Claude Code). 
+%\pcpy\ can be considered an optimized version of the \texttt{/rewind}. It injects prompts before the user request, requiring the LLM to analyze the possible paths the request might access before executing the actual operation, and calls the PSP's C/R module to back up the data in advance (via hooks). It also provides a tool that allows users to rollback at the request level.
+In particular, \pcpy\ is an optimized version of Rewind. It injects system prompts before the request prompts, requiring the LLM to analyze the paths the request might access and call the C/R module (via hooks) to back up data before performing the actual operation. It also provides an agent tool that allows users to rollback at the request granularity.
+%Unlike \texttt{/rewind}, which can only take checkpoints of writes performed by the agent's main thread, \pcpy\ can cover arbitrary I/O behaviors (\eg, writes via bash calls). Meanwhile, \pcpy\ optimizes file-level incremental copying for checkpointing and restoration by utilizing \texttt{hardlink} and \texttt{rsync}.
+Compared to Rewind, which cannot rollback I/Os not directly executed by the agent framework (\eg, bash), \pcpy\ can support I/Os that the LLM can predict. Furthermore, the C/R module uses {\tt rsync} to implement file-level incremental checkpoint and restoration.
+%It is worth noting that similar analytical conclusions are drawn from systems of the same type.
+
+
+%\vspace{5pt}
+%\noindent{\textbf{Bottleneck 1: Low Rollback Success Rate.}}
+\textit{\textbf{Bottleneck 1: Weak Rollback Capability.}}
+The results show that \pcpy, \texttt{YoloFS}, and \texttt{Btrfs} only achieve rollback success rates of 49.2\%, 15.3\% and 27.1\%, respectively.
+The fundamental limitation is that C/R boundaries do not align with the I/O boundaries of individual agent events.
+An agent event represents a logical task (\eg, request, tool call), and this work considers request-granularity events.
+The boundaries have a spatial dimension that specifies the covered paths and a temporal dimension that specifies the covered I/O execution interval.
+For the spatial boundary, an agent event may access arbitrary paths.
+However, YoloFS and Btrfs are confined to their mount paths (\texttt{pivot\_root} introduces a PID-tracking problem), while \pcpy\ is limited by the accuracy of LLM task prediction.
+For the temporal boundary, an agent event may trigger asynchronous I/Os, such as a background program launched through \texttt{Bash} or a background subagent, causing the I/Os to span multiple agent events.
+However, all three systems can create checkpoints only at the wall-clock boundaries of agent events.
+Furthermore, differences in the completeness of their interfaces also contribute to the variation in success rates.
+
+\iffalse
+%Based on the dimensions in Table~\ref{testset}, all tested systems failed in the dimensions of asynchronous I/O and multi-session shared workspace, while BranchFS and Btrfs also lack off-workspace coverage. Furthermore, BranchFS does not support some file system operations.
+%This experiment demonstrates that there is significant room for improvement in the rollback success rate of existing systems, whereas \ans\ can achieve 91.5\%.
+%
+The fundamental limitation of existing solutions is that \textit{\textbf{the rollback mechanism cannot checkpoint/restore I/Os at the agent event level}}.
+%The limitation lies in the fact that \textit{\textbf{they are based on deterministic subtree and temporal boundaries}}.
+For YoloFS and Btrfs, their C/R mechanisms are based on deterministic subtree and temporal boundaries. However, an agent may access arbitrary paths in ``YOLO'' cases, causing I/O operations to escape the subtree protected by the rollback mechanism; alternatively, an agent may trigger a background bash process or sub-agent, causing I/O to escape the checkpoint window.
+%
+For \pcpy, its C/R mechanism is based on the predictability of the I/O behavior of agent events.
+Although the access boundaries of agent events are easily predictable in simple scenarios, it struggles to predict the time boundaries of agent events (\eg, asynchronous I/O).
+%However, it is worth noting that the success rate of \pcpy\ fluctuates, as it is linked to the real-time prediction accuracy of the LLM.
+This limitation makes it difficult for existing rollback mechanisms to adequately cover the complex I/O scenarios generated by agents.
+\fi
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.48\textwidth]{fig/moti.pdf}
+\vspace{-20pt}
+\caption{\small End-to-End Impact of the Rollback Mechanisms.}
+\label{fig:e2e}
+\vspace{-12pt}
+\end{figure}
+
+
+%\vspace{5pt}
+%\noindent{\textbf{Bottleneck 2: Significant End-to-End Impact.}}
+\textit{\textbf{Bottleneck 2: Significant End-to-End Impact.}}
+Figure~\ref{fig:e2e} shows that LLM-Precopy, YoloFS, and Btrfs incur 89.0$\times$, 116.3$\times$, and 13.7$\times$ the end-to-end latency of the native file system (EXT4), respectively, when C/R is performed every 64MB of writes. 
+However, the end-to-end slowdown of all three systems falls below $17\times$ when C/R is performed every 512MB of writes.
+In addition, YoloFS incurs negligible C/R overhead but substantial write overhead, whereas \pcpy\ and Btrfs exhibit the opposite behavior.
+The limitation lies in their inability to achieve a favorable trade-off between C/R and write performance.
+YoloFS and Btrfs use COW at different granularities, shifting old-data preservation to the write path to reduce C/R overhead.
+In contrast, \pcpy\ copies data between original and backup files during C/R, preserving near-native write performance at the cost of expensive checkpoint and restoration.
+However, regardless of the specific trade-off, the overhead of the rollback mechanism is ultimately passed on to the end-to-end latency of the task.
+
+
+\iffalse
+%\textit{\textbf{Bottleneck 2: Significant Impact on Performance.}}
+%The rollback mechanism comes at a cost: it impacts the performance of standard file operations while introducing C/R overhead. We evaluate the end-to-end latency of writing a 1GB file with 1MB I/O, with checkpoint and restore operations added before and after each 10 I/O operations.
+Figure~\ref{fig:e2e} shows that the performance of BranchFS, Btrfs, and \pcpy\ degraded by XX\%, XX\%, and XX\%, respectively, compared to the native file system (EXT4 is used in this experiment). 
+%
+The limitation lies in the fact that \textit{\textbf{the existing rollback mechanisms put the overhead in the critical I/O paths}}. 
+%For BranchFS, it incurs significant overhead for write operations, due to the file-level copy-on-write designs.
+For BranchFS and Btrfs, they use copy-on-write mechanisms (with different granularities), which results in significant overhead during write operations.
+For \pcpy, the overhead stems from checkpoint/restore, which requires copying the old data of the files to be accessed into/out of the backup files.
+%
+In other words, BranchFS and Btrfs amortize the overhead of managing old data copies across standard file operations to achieve low overhead checkpoint/restore, whereas \pcpy\ sacrifices checkpoint/restore performance to attain data access speeds approaching those of a native file system.
+However, regardless of the specific trade-off, the overhead of the rollback mechanism is ultimately passed on to the end-to-end latency of the agent task.
+%This experiment demonstrates that the existing rollback mechanism significantly impacts the end-to-end performance of tasks.
+\fi
+
+
+\vspace{-5pt}
+\subsection{Motivation}
+\label{ss:motiv}
+\vspace{-5pt}
+
+%[Goals]
+The goal of this work is to design a rollback mechanism that provides strong file system compatibility, strong rollback capability, and low end-to-end (file access and C/R) impact.
+The compatibility can be achieved by intercepting I/O operations and stacking the rollback mechanism on top of existing file systems.
+%The bottlenecks identified above lead to two design motivations, each addressing one of the two remaining goals.
+Addressing the other two aspects of the goal is guided by the following two motivations.
+
+%The compatibility is achieved by hijacking I/O operations and introducing a rollback mechanism on top of the file system. 
+%but the following challenges still need to be addressed:
+
+%Based on the bottleneck analysis above, achieving the other two requirements faces the following challenges:
+%1) how to perform C/R at the agent event level? and
+%2) how to move the overhead introduced by the rollback mechanism out of the I/O critical path?
+%Two motivations guide us to solve these challenges:
+
+%We ensure compatibility by hijacking I/O operations and introducing a rollback mechanism on top of the file system.
+%In order to propose a general-purpose rollback mechanism that achieves a high rollback success rate while ensuring minimal performance impact.
+%
+%requirements of agent.... rollback is not for crash, but for uncertainty....
+%
+%[Root cause of the shortcoming]
+%We argue that there are two fundamental shortcomings why existing rollback mechanisms struggles to achieve this goal:
+%[Motivation: causality-aware]
+
+\textit{\textbf{Motivation 1:}} Support I/O capture and C/R at the granularity of agent events.
+%Tagging I/O tasks (processes/threads) with agent events to support event-level I/O capture and C/R. 
+%The core difficulty lies in the fact that, from the OS perspective, I/O operations are mutually independent.
+%However, the OS lacks a mechanism to perceive the causal relationships between I/O operations (\ie, which I/Os belong to the same upper-level event).
+This requires the OS to dynamically determine I/O attribution, \ie, which agent event each I/O belongs to.
+%Although some related works propose heuristic techniques for observing agent events~\cite{}, they cannot guarantee correctness and are therefore unsuitable for our rollback mechanism.
+Although prior observability and black-box tracing techniques infer request associations from indirect runtime signals~\cite{agentsight_pacmi_25,wap5_www_06,blackbox_tracing_sosp_03,precisetracer_tpds_12}, they provide no correctness guarantee and are therefore unsuitable for rollback.
+%Although some related works propose heuristic techniques for observing agent events~\cite{agentsight_pacmi_25,wap5_www_06,blackbox_tracing_sosp_03,precisetracer_tpds_12}, they provide only probabilistic tracking and thus cannot satisfy our requirements.
+%LLM orchestrates tools provided by the agent, and the agent main task calls these tools to perform write operations. 
+%According to this general architecture of agents, 
+We propose a causality-aware I/O capture technique. 
+During agent execution, it dynamically tags the agent main task (process/thread) with the current event and propagates the tag to causally related I/O tasks through task creation and communication (\eg, fork and socket).
+%It assigns a tag to the agent main task to record the event it serves in real time, and allows this tag to propagate to the I/O tasks through task spawning processes (\eg, fork, socket) during agent execution.
+%We propose a causality-aware I/O capture technique to address this challenge.
+%based on the causal relationships of I/O tasks during agent execution.
+
+\textit{\textbf{Motivation 2:}} Enable the rollback mechanism and front-end I/Os to be executed in parallel.
+%Creating and applying copies of data is a cost inherent to all rollback mechanisms.
+%Existing solutions place this overhead on the critical paths of file access (\eg, BranchFS) or checkpoint/restore (\eg, \pcpy), depending on the specific trade-offs involved.
+%Data replicas are central to all rollback mechanisms, which means that creating and restoring replicas entails unavoidable overhead.
+Maintaining replicas is fundamental to all rollback mechanisms, making replica creation and replay unavoidable overheads.
+We propose a parallel-optimized C/R technique that prevents data copying introduced by the rollback mechanism from blocking front-end file accesses as much as possible.
+It uses pipeline logging and rollback state preview to improve the parallelism of the checkpoint and restoration stages and front-end I/Os, respectively.
+
+
+%The motivation of this work is to enable the rollback mechanism to be aware of agent task behaviors, thereby improving the rollback success rate, while simultaneously hiding checkpoint/restore overhead beneath standard file access operations to minimize the overhead introduced by the rollback mechanism. However, this motivation faces the following challenges:
+
+%[Challenges]
+%\textit{\textbf{Challenge 1:}} How to precisely track an agent's I/O behavior?
+%Given an write operation (\texttt{fwrite}, \texttt{mkdir}, \etc), the rollback mechanism must be capable of attributing it to the agent, session, request, or even the tool call that triggered it, depending on the checkpoint granularity.
+
+
+
+%\textit{\textbf{Challenge 2:}} How to make the rollback mechanism asynchronous while ensuring the correctness of file access?
+
+
+
+
+
+
+

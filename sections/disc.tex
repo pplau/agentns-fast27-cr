@@ -1,0 +1,20 @@
+\section{Discussion and Future Work}
+\label{s:discuss}
+
+Although \name\ promises attractive performance improvement in data I/Os, it still leaves some limitations and open challenges for our feature work.
+
+
+
+
+\textbf{I/O optimization throughout the lifecycle of container image.}
+Currently, \name\ only optimizes the I/O efficiency of the container cold start, \ie, reduces the latency from the time the container is deployed to the time it becomes serviceable.
+However, after the container can provide services properly, I/Os for loading image data on demand may still be triggered and the I/O utilization also suffers from the unfriendly behaves and long I/O path.
+We plan to combine the designs of this work with the \fsc\ to optimize all image I/Os.
+
+%
+
+
+\textbf{Universality of the designs.}
+Although this work focuses on optimizing the container cold start, the bottlenecks of low I/O utilization and long I/O path may be existed in other scenarios.
+For example, many distributed file systems (\eg, NFS~\cite{}, CephFS~\cite{}) leverages the \fsc\ as the local cache to accelerate the accesses.  
+We believe the ideas of trace-driven and I/O switch can be used in scenarios where the I/O behave has a deterministic pattern and/or contains multiple layers of storage.

@@ -1,0 +1,207 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Template for USENIX papers.
+%
+% History:
+%
+% - TEMPLATE for Usenix papers, specifically to meet requirements of
+
+%   USENIX '05. originally a template for producing IEEE-format
+%   articles using LaTeX. written by Matthew Ward, CS Department,
+%   Worcester Polytechnic Institute. adapted by David Beazley for his
+%   excellent SWIG paper in Proceedings, Tcl 96. turned into a
+%   smartass generic template by De Clarke, with thanks to both the
+%   above pioneers. Use at your own risk. Complaints to /dev/null.
+%   Make it two column with no page numbering, default is 10 point.
+%
+% - Munged by Fred Douglis <douglis@research.att.com> 10/97 to
+%   separate the .sty file from the LaTeX source template, so that
+%   people can more easily include the .sty file into an existing
+%   document. Also changed to more closely follow the style guidelines
+%   as represented by the Word sample file.
+%
+% - Note that since 2010, USENIX does not require endnotes. If you
+%   want foot of page notes, don't include the endnotes package in the
+%   usepackage command, below.
+% - This version uses the latex2e styles, not the very ancient 2.09
+%   stuff.
+%
+
+% - Updated July 2018: Text block size changed from 6.5" to 7"
+%
+% - Updated Dec 2018 for ATC'19:
+%
+%   * Revised text to pass HotCRP's auto-formatting check, with
+%     hotcrp.settings.submission_form.body_font_size=10pt, and
+%     hotcrp.settings.submission_form.line_height=12pt
+%
+
+%   * Switched from \endnote-s to \footnote-s to match Usenix's policy.
+%
+%   * \section* => \begin{abstract} ... \end{abstract}
+%
+%   * Make template self-contained in terms of bibtex entires, to allow
+%     this file to be compiled. (And changing refs style to 'plain'.)
+%
+%   * Make template self-contained in terms of figures, to
+%     allow this file to be compiled.
+%
+%   * Added packages for hyperref, embedding fonts, and improving
+%     appearance.
+%   
+%   * Removed outdated text.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%
+
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix2020_6_30}
+\usepackage{euleros}
+
+% to be able to draw some self-contained figs
+\usepackage{tikz}
+
+
+
+\usepackage{amsmath}
+\usepackage{soul}
+%\sethlcolor{white}
+\usepackage{subfig}
+\usepackage{makecell}
+\usepackage{booktabs}
+%\usepackage{enumitem} 
+
+
+\usepackage{multirow}
+\usepackage{stfloats}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{soul}
+%\sethlcolor{white}
+\usepackage{cleveref}
+\usepackage{pifont}
+
+\usepackage{bbding}
+%\usepackage{csquotes}
+%\usepackage{colortbl}
+% \usepackage{svg}
+
+% inlined bib file
+\usepackage{filecontents}
+
+\usepackage[utf8]{inputenc}
+
+\usepackage{cleveref}
+\crefname{section}{§}{§§}
+\Crefname{section}{§}{§§}
+
+\newcommand{\m}[1]{\textcolor{red}{[TODO: #1]}}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled]{algorithm2e}
+
+
+\usepackage{xcolor}
+
+
+
+%-------------------------------------------------------------------------------
+\begin{document}
+%-------------------------------------------------------------------------------
+
+%don't want date printed
+\date{}
+
+\def\x{\phantom{X}}
+\def\eg{\textit{e.g.}}
+\def\ie{\textit{i.e.}}
+\def\etc{\textit{etc.}}
+
+\def\ans{\textsf{AgentNS}}
+\def\rb{\textsf{RBench}}
+
+\def\pcpy{LLM-Precopy}
+
+
+\def\ppc{\textsf{PPC}}
+\def\upc{UPC}
+\def\lib{CPRT}
+\def\rfs{RFS}
+\def\mfs{\textsf{MAIO}}
+
+\def\qwenS{\texttt{Qwen2.5-7B}}
+\def\qwenM{\texttt{Qwen2.5-32B}}
+\def\qwenL{\texttt{Qwen2.5-72B}}
+\def\llamaS{\texttt{Llama-7B}}
+\def\llamaL{\texttt{Llama-70B}}
+\def\ds{\texttt{DeepSeek-R1-671B}}
+
+% make title bold and 14 pt font (Latex default is non-bold, 16 pt)
+\title{Causality-Aware Rollbackable File Namespace for Uncertain Agents}
+
+\author{ {\rm Yubo Liu, Mingrui Liu, Tao Hou, Yifan Qiao, Erkun Yang, Jitang Lei, Kefeng Wang}\\{\rm Tianyang Jiang, Tianxiang Shen, Hanjun Guo, Ning Jia, and Yuxin Ren}\\Huawei Technologies Co., Ltd.}
+
+%\pagestyle{empty}
+
+%for single author (just remove % characters)
+\iffalse
+\author{
+{\rm Your N.\ Here}\\
+Your Institution
+\and
+{\rm Second Name}\\
+Second Institution
+% copy the following lines to add more authors
+% \and
+% {\rm Name}\\
+%Name Institution
+} % end author
+\fi
+\maketitle
+
+%-------------------------------------------------------------------------------
+
+
+\begin{abstract}
+%\vspace{-3pt}
+This paper examines the challenges of file rollback for agent workloads.
+We present \rb, a benchmark that quantitatively evaluates the rollback capability and end-to-end impact of existing solutions.
+\rb\ reveals two general bottlenecks, namely weak rollback capability due to the misalignment between checkpoint/restoration (C/R) boundaries and the I/O boundaries of agent events, and high end-to-end impact due to the difficulty of achieving a favorable trade-off between write and C/R performance.
+%
+We present \ans, a namespace stacked on existing file systems that supports I/O rollback with strong file system compatibility.
+It combines causality-aware I/O capture to enable rollback at agent event granularity with parallel-optimized C/R to overlap expensive rollback operations with front-end I/Os.
+Experiments show that \ans\ improves the rollback success rate by at least 42.3 percentage points over existing solutions on 118 representative I/O cases, while delivering near-native file system performance and microsecond-level C/R latency.
+%Experiments show that \ans\ achieves at least 1.86$\times$ the rollback success rate of existing solutions across 118 representative test cases, while delivering near-native file system performance and microsecond-level C/R latency.
+In real-world applications using Claude Code and OpenClaw, \ans\ successfully rolls back I/Os from unexpected events and improves end-to-end performance. 
+%by at least XX\% over the other tested systems.
+%In real-world agent applications for email archiving and database tuning, \ans\ improves end-to-end performance by XX\% and XX\%, respectively, over the other tested systems.
+
+
+
+
+\end{abstract}
+
+\input{sections/intro}
+
+\input{sections/motiv}
+
+\input{sections/rbench}
+
+\input{sections/design}
+
+\input{sections/eval}
+
+\input{sections/conc}
+
+\input{sections/ack}
+
+\bibliographystyle{plain}
+\bibliography{agentns}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%  LocalWords:  endnotes includegraphics fread ptr nobj noindent
+%%  LocalWords:  pdflatex acks

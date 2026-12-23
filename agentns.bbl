@@ -1,0 +1,237 @@
+\begin{thebibliography}{10}
+
+\bibitem{firecracker_nsdi_20}
+Alexandru Agache, Marc Brooker, Andreea Florescu, Alexandra Iordache, Anthony
+  Liguori, Rolf Neugebauer, Phil Piwonka, and Diana-Maria Popa.
+\newblock {Firecracker}: Lightweight virtualization for serverless
+  applications.
+\newblock In {\em Proceedings of the USENIX Symposium on Networked Systems
+  Design and Implementation (NSDI)}, 2020.
+
+\bibitem{blackbox_tracing_sosp_03}
+Marcos~K. Aguilera, Jeffrey~C. Mogul, Janet~L. Wiener, Patrick Reynolds, and
+  Athicha Muthitacharoen.
+\newblock Performance debugging for distributed systems of black boxes.
+\newblock In {\em Proceedings of the ACM Symposium on Operating Systems
+  Principles (SOSP)}, 2003.
+
+\bibitem{zfs_fast_03}
+Matt Ahrens, Jeff Bonwick, Val Henson, Mark Maybee, and Mark Shellenbaum.
+\newblock The zettabyte file system.
+\newblock In {\em Proceedings of the USENIX Conference on File and Storage
+  Technologies (FAST)}, 2003.
+
+\bibitem{rewind}
+Anthropic.
+\newblock {Checkpointing}.
+\newblock \url{https://code.claude.com/docs/en/checkpointing}, September 2026.
+
+\bibitem{claude_code}
+Anthropic.
+\newblock {Claude Code}.
+\newblock \url{https://code.claude.com/docs}, September 2026.
+
+\bibitem{tpcc}
+Transaction Processing~Performance Council.
+\newblock {TPC Benchmark C} standard specification, revision 5.11.
+\newblock
+  \url{https://www.tpc.org/TPC_Documents_Current_Versions/pdf/tpc-c_v5.11.0.pdf},
+  February 2010.
+
+\bibitem{deepseek_v4_arxiv_26}
+{DeepSeek-AI} et~al.
+\newblock {DeepSeek-V4}: Towards highly efficient million-token context
+  intelligence.
+\newblock {\em arXiv preprint arXiv:2606.19348}, 2026.
+
+\bibitem{bubblewrap}
+Bubblewrap Developers.
+\newblock {Bubblewrap}: Low-level unprivileged sandboxing tool.
+\newblock \url{https://github.com/containers/bubblewrap}, September 2026.
+
+\bibitem{deltabox_arxiv_26}
+Yunpeng Dong, Jingkai He, Shiqi Liu, Yuze Hou, Dong Du, Zhonghu Xu, Si~Yu,
+  Baochuan Yang, Yubin Xia, and Haibo Chen.
+\newblock {DeltaBox}: Scaling stateful {AI} agents with millisecond-level
+  sandbox checkpoint/rollback.
+\newblock {\em arXiv preprint arXiv:2605.22781}, 2026.
+
+\bibitem{e2b}
+E2B.
+\newblock {E2B}: Secure cloud sandboxes for {AI} agents.
+\newblock \url{https://github.com/e2b-dev/E2B}, September 2026.
+
+\bibitem{hallucination_tois_25}
+Lei Huang, Weijiang Yu, Weitao Ma, Weihong Zhong, Zhangyin Feng, Haotian Wang,
+  Qianglong Chen, Weihua Peng, Xiaocheng Feng, Bing Qin, and Ting Liu.
+\newblock A survey on hallucination in large language models: Principles,
+  taxonomy, challenges, and open questions.
+\newblock {\em ACM Transactions on Information Systems}, 43(2):42:1--42:55,
+  2025.
+
+\bibitem{hallucination_csur_23}
+Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan Xu, Etsuko Ishii,
+  Yejin Bang, Andrea Madotto, and Pascale Fung.
+\newblock Survey of hallucination in natural language generation.
+\newblock {\em ACM Computing Surveys}, 55(12):248:1--248:38, 2023.
+
+\bibitem{enron_ecml_04}
+Bryan Klimt and Yiming Yang.
+\newblock The {Enron} corpus: A new dataset for email classification research.
+\newblock In {\em Proceedings of the European Conference on Machine Learning
+  (ECML)}, 2004.
+
+\bibitem{tree_search_tmlr_25}
+Jing~Yu Koh, Stephen McAleer, Daniel Fried, and Ruslan Salakhutdinov.
+\newblock Tree search for language model agents.
+\newblock {\em Transactions on Machine Learning Research}, 2025.
+
+\bibitem{agentenv}
+KVCache.AI.
+\newblock {AgentENV}: Running agent environments at scale.
+\newblock \url{https://github.com/kvcache-ai/AgentENV}, September 2026.
+
+\bibitem{codex_agent}
+OpenAI.
+\newblock {Codex}.
+\newblock \url{https://openai.com/codex/}, September 2026.
+
+\bibitem{openclaw}
+OpenClaw.
+\newblock {OpenClaw}: Open-source personal {AI} assistant.
+\newblock \url{https://openclaw.ai/}, September 2026.
+
+\bibitem{opencode}
+OpenCode.
+\newblock {OpenCode}: The open source {AI} coding agent.
+\newblock \url{https://opencode.ai/}, September 2026.
+
+\bibitem{generative_agents_uist_23}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~Jun Cai, Meredith~Ringel Morris,
+  Percy Liang, and Michael~S. Bernstein.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In {\em Proceedings of the ACM Symposium on User Interface Software
+  and Technology (UIST)}, 2023.
+
+\bibitem{hermes_agent}
+Nous Research.
+\newblock {Hermes Agent}.
+\newblock \url{https://github.com/NousResearch/hermes-agent}, September 2026.
+
+\bibitem{wap5_www_06}
+Patrick Reynolds, Janet~L. Wiener, Jeffrey~C. Mogul, Marcos~K. Aguilera, and
+  Amin Vahdat.
+\newblock {WAP5}: Black-box performance debugging for wide-area systems.
+\newblock In {\em Proceedings of the International Conference on World Wide Web
+  (WWW)}, 2006.
+
+\bibitem{btrfs_tos_13}
+Ohad Rodeh, Josef Bacik, and Chris Mason.
+\newblock {BTRFS}: The {Linux} {B-Tree} filesystem.
+\newblock {\em ACM Transactions on Storage}, 9(3):9:1--9:32, 2013.
+
+\bibitem{agent_risks_iclr_24}
+Yangjun Ruan, Honghua Dong, Andrew Wang, Silviu Pitis, Yongchao Zhou, Jimmy Ba,
+  Yann Dubois, Chris~J. Maddison, and Tatsunori Hashimoto.
+\newblock Identifying the risks of {LM} agents with an {LM}-emulated sandbox.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}, 2024.
+
+\bibitem{precisetracer_tpds_12}
+Bo~Sang, Jianfeng Zhan, Gang Lu, Haining Wang, Dongyan Xu, Lei Wang, Zhihong
+  Zhang, and Zhen Jia.
+\newblock Precise, scalable, and online request tracing for multitier services
+  of black boxes.
+\newblock {\em IEEE Transactions on Parallel and Distributed Systems},
+  23(6):1159--1167, 2012.
+
+\bibitem{reflexion_neurips_23}
+Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu
+  Yao.
+\newblock {Reflexion}: Language agents with verbal reinforcement learning.
+\newblock In {\em Proceedings of the Conference on Neural Information
+  Processing Systems (NeurIPS)}, 2023.
+
+\bibitem{contextfs}
+THU Storage.
+\newblock {ContextFS}: Context file system for agentic {AI}.
+\newblock \url{https://github.com/thustorage/ContextFS}, September 2026.
+
+\bibitem{branchfs_arxiv_26}
+Cong Wang and Yusheng Zheng.
+\newblock Fork, explore, commit: {OS} primitives for agentic exploration.
+\newblock {\em arXiv preprint arXiv:2602.08199}, 2026.
+
+\bibitem{voyager_tmlr_24}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
+  Linxi Fan, and Anima Anandkumar.
+\newblock {Voyager}: An open-ended embodied agent with large language models.
+\newblock {\em Transactions on Machine Learning Research}, 2024.
+
+\bibitem{llm_agent_survey_fcs_24}
+Lei Wang, Chen Ma, Xueyang Feng, Zeyu Zhang, Hao Yang, Jingsen Zhang, Zhiyuan
+  Chen, Jiakai Tang, Xu~Chen, Yankai Lin, Wayne~Xin Zhao, Zhewei Wei, and
+  Jirong Wen.
+\newblock A survey on large language model based autonomous agents.
+\newblock {\em Frontiers of Computer Science}, 18:186345, 2024.
+
+\bibitem{crab_arxiv_26}
+Tianyuan Wu, Chaokun Chang, Lunxi Cao, Wei Gao, and Wei Wang.
+\newblock {Crab}: A semantics-aware checkpoint/restore runtime for agent
+  sandboxes.
+\newblock {\em arXiv preprint arXiv:2604.28138}, 2026.
+
+\bibitem{isolategpt_ndss_25}
+Yuhao Wu, Franziska Roesner, Tadayoshi Kohno, Ning Zhang, and Umar Iqbal.
+\newblock {IsolateGPT}: An execution isolation architecture for {LLM}-based
+  agentic systems.
+\newblock In {\em Proceedings of the Network and Distributed System Security
+  Symposium (NDSS)}, 2025.
+
+\bibitem{swe_agent_neurips_24}
+John Yang, Carlos~E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao,
+  Karthik Narasimhan, and Ofir Press.
+\newblock {SWE-agent}: Agent-computer interfaces enable automated software
+  engineering.
+\newblock In {\em Proceedings of the Conference on Neural Information
+  Processing Systems (NeurIPS)}, 2024.
+
+\bibitem{react_iclr_23}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao.
+\newblock {ReAct}: Synergizing reasoning and acting in language models.
+\newblock In {\em Proceedings of the International Conference on Learning
+  Representations (ICLR)}, 2023.
+
+\bibitem{toolbehonest_emnlp_24}
+Yuxiang Zhang, Jing Chen, Junjie Wang, Yaxin Liu, Cheng Yang, Chufan Shi, Xinyu
+  Zhu, Zihao Lin, Hanwen Wan, Yujiu Yang, Tetsuya Sakai, Tian Feng, and Hayato
+  Yamana.
+\newblock {ToolBeHonest}: A multi-level hallucination diagnostic benchmark for
+  tool-augmented large language models.
+\newblock In {\em Proceedings of the Conference on Empirical Methods in Natural
+  Language Processing (EMNLP)}, 2024.
+
+\bibitem{agentsight_pacmi_25}
+Yusheng Zheng, Yanpeng Hu, Tong Yu, and Andi Quinn.
+\newblock {AgentSight}: System-level observability for {AI} agents using
+  {eBPF}.
+\newblock In {\em Proceedings of the Workshop on Practical Adoption Challenges
+  of ML for Systems (PACMI)}, 2025.
+
+\bibitem{yolofs_sosp_26}
+Shawn~Wanxiang Zhong, Junxuan Liao, Jing Liu, Mai Zheng, Andrea~C.
+  Arpaci-Dusseau, and Remzi~H. Arpaci-Dusseau.
+\newblock Don't let {AI} agents {YOLO} your files: Information and control in
+  agent-native filesystems.
+\newblock In {\em Proceedings of the ACM Symposium on Operating Systems
+  Principles (SOSP)}, 2026.
+
+\bibitem{lats_icml_24}
+Andy Zhou, Kai Yan, Michal Shlapentokh-Rothman, Haohan Wang, and Yu-Xiong Wang.
+\newblock Language agent tree search unifies reasoning, acting, and planning in
+  language models.
+\newblock In {\em Proceedings of the International Conference on Machine
+  Learning (ICML)}, 2024.
+
+\end{thebibliography}

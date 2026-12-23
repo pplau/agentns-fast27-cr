@@ -1,0 +1,558 @@
+\vspace{-5pt}
+\section{\ans\ Design}
+\label{s:design}
+\vspace{-5pt}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[height=2.08in, width=3.3in]{fig/ans-arch.pdf}
+\vspace{-6pt}
+\caption{\small Overview of \ans. 
+}
+\label{ppc-arch}
+\vspace{-12pt}
+\end{figure}
+
+
+%This work proposes \ans\ (\textbf{Agent} \textbf{N}ame\textbf{S}pace), a file namespace designed for agents to achieve the aforementioned goals. 
+%It allows agent processes/threads to be attached into a specialized namespace to gain efficient rollback functionality.
+%
+%This section introduces \ans, a file namespace designed for agents that supports efficient rollback. \ans\ incorporates two core designs: 1) a process causality chain mechanism is proposed to precisely track agent I/O behavior, thereby increasing the coverage of rollback scenarios; and 2) XXX is designed to ensure high performance for both checkpoint/restore operations and file access.
+%
+%Agent namespace: Creates a file namespace with rollback capabilities for all agent processes, without altering the root path.
+%
+%\vspace{5pt}
+%\noindent{\textbf{Architecture.}}
+Figure~\ref{ppc-arch} shows the overview of \ans, which is a namespace stacked on top of existing file systems that supports I/O rollback. 
+%It attaches the agent processes/threads to a special file namespace that shares the same mount view as the host file system while providing efficient rollback capabilities.
+It intercepts system calls related to task (process/thread) creation/communication and file access, and injects a rollback mechanism into native execution paths to provide C/R at the granularity of agent events.
+%(the prototype uses request granularity). 
+%\ans\ performs checkpoint and restore at the agent event granularity, and these events are defined by the agent-\ans\ integration layer. For example, an event can be a request or a tool call, depending on when the agent calls the checkpoint interface provided by \ans.
+\iffalse
+\ans\ comprises three modules.
+2) The causality-aware I/O capture module dynamically maintains a tag for each agent task (process/thread) to track the agent event it is currently serving. During agent execution, it uses eBPF to trace I/O tasks and attributes I/Os triggered by causally related tasks (sharing the same tag) to the same checkpoint, thereby achieving a high rollback success rate.
+3) The parallel C/R module employs the undo logging to store old data/metadata in the corresponding event-based checkpoint before write-type I/Os are executed, while also maintaining a checkpoint topology that allows users to roll back I/Os to a specific agent event. Additionally, it introduces pipelining and preview techniques to enhance parallelism between checkpoint/restore operations and frontend I/O, thereby mitigating the overhead associated with the rollback mechanism.
+\fi
+\ans\ consists of three modules:
+1) The integrator uses the tool and hook mechanisms of the agent to integrate \ans, and the checkpoint invocation points determine the scope of agent events (events are requests in the prototype) (\S\ref{ss:inter}).
+2) The causality-aware I/O capture module uses the Task Causality Chain (TCC) structure to attribute I/Os to agent events (\S\ref{ss:tcc}).
+3) The parallel-optimized C/R module uses a pipeline to log old data/metadata associated with I/Os to event-level checkpoints and provides preview-based rollback capability (\S\ref{ss:acr}).
+
+
+
+
+
+%\vspace{5pt}
+%\noindent{\textbf{APIs and Usage.}}
+\textit{\textbf{APIs and Workflow.}}
+\ans\ is a standalone kernel module that exposes a set of \texttt{ioctl} interfaces to agents. 
+A typical workflow consists of five steps:
+\ding{182} The \texttt{ans\_create} initializes a causal chain that chronologically records the agent events (checkpoints) of a session, while the \texttt{ans\_attach} tags the main agent task (process/thread) with a specific event on the chain.
+\ding{183} \ans\ monitors system calls for task creation and communication (\eg, fork and socket) during the execution of an agent event and propagates the event tag among causally related tasks by TCC.
+\ding{184} The agent accesses files through standard POSIX interfaces, and \ans\ attributes each captured I/O to a specific event using the event tag of the task that issued it. The I/O is then passed to the underlying file system after the C/R module logs the previous file state.
+\ding{185} The \texttt{ans\_ckpt} only creates a new event on the TCC of the invoking session, without copying any data or metadata.
+\ding{186} The \texttt{ans\_restore} rolls back all checkpoints created between a user-specified point in time and the current time.
+
+
+%The \texttt{ans\_create} is used to initialize a causal chain for a new session, which records the chronological sequence of agent events (checkpoints) within that session.
+%The \texttt{ans\_attach} is used to tag the agent main task (process/thread) with a specific event on the designated chain, while the TCC (task causal chain) mechanism transparently propagates this tag to child tasks spawned by the main task.
+%The \texttt{ans\_ckpt} creates a checkpoint of the most recent event and initializes a new event, at which point the tag of the agent main task is updated to reflect this new event (subsequent child tasks will also inherit the new tag).
+%The \texttt{ans\_restore} rolls back events that occurred after the specified event.
+%Additionally, \ans\ is transparent to POSIX interfaces, allowing the agent to access files using standard system calls.
+%while the \texttt{ans\_attach} is used to associate the agent main process/thread with a specific event on a designated causal chain during the agent execution.
+
+
+
+
+
+\vspace{-5pt}
+\subsection{Causality-Aware I/O Capture}
+\label{ss:tcc}
+\vspace{-5pt}
+
+%Existing solutions treat I/Os within a specific subtree over a deterministic time interval as a single agent event (checkpoint). However, this abstraction is suitable for only a limited range of scenarios, thereby constraining their rollback capabilities.
+The key to enhancing the rollback capability is the ability to precisely capture I/O at the granularity of agent events, which requires the kernel to be aware of I/O behavior originating from the agent.
+In mainstream agents (\eg, Claude Code, OpenClaw), sessions rely on a main task (process/thread) to bootstrap and execute control-plane logic, while I/Os are triggered by the main task -- either directly or indirectly (\eg, via \texttt{bash}).
+%The I/O capture mechanism in \ans\ leverages this task architecture. 
+Following this execution model, the core idea of I/O capture in \ans\ is to obtain the current event tag from the agent main task (through the integrator) and propagate it to causally related tasks during event execution.
+As a result, the event attribution of each I/O can be determined from the event tag of the task that triggers it.
+This I/O capture mechanism consists of two key stages, TCC construction and event-based I/O attribution.
+
+\iffalse
+\ans\ implements an I/O capture mechanism based on eBPF. 
+The mechanism consists of two stages:
+1) Task causality chain construction -- It dynamically tags the agent main task to record the agent event it is currently serving, and then propagates this tag to the tasks that share a causal relationship with the main task. 
+%This stage is implemented by monitoring task-spawning interfaces, \eg, fork and socket.
+2) Event-based I/O attribution -- When the kernel detects an I/O, the capture component uses the tag in the associated task to attribute that I/O to the specific agent event. 
+%This stage is implemented by monitoring file system calls.
+%On one hand, it assigns a tag to the main task to record the agent event it is currently serving and propagates this tag to any child tasks causally linked to the main task. 
+%On the other hand, when the kernel detects an I/O, the capture component uses the tag in the associated task to attribute that I/O to the specific agent event.
+%The ability to precisely track the I/O behavior of the agent determines the success rate of data rollback. This requires the tracking mechanism to correctly attribute I/Os to the sessions that triggered them.
+%A session is typically initiated by a main thread (with multiple sessions reusing a single main thread in the coroutine scenario) and serves as the execution entity for the agent.
+%The tracking mechanism for \ans\ is inspired by the observation that I/O operations are triggered -- either directly or indirectly -- by the agent's main thread. 
+%Our approach involves tagging the main thread with information about the session it is currently serving and ensuring that any processes/threads causally linked to it (\eg, via fork/socket call) inherit this tag. Consequently, when an I/O is captured, we can attribute it to a specific session by retrieving the tag from the process/thread that triggered it.
+
+%The causality-aware I/O capture utilizes eBPF to intercept/monitor events at LSM hooks or BTF tracepoints within target functions and invokes the \ans\ kernel module via BTF kfunc calls to execute the corresponding checkpoint logic. It consists of two parts: TCC construction and I/O attribution capture.
+
+%To avoid intrusive kernel modifications, \ans\ utilizes eBPF to intercept/monitor events at LSM hooks or BTF tracepoints within target functions and invokes the \ans\ kernel module via BTF kfunc calls to execute the corresponding checkpoint logic. The causality-based I/O capture mechanism consists of two parts: TCC construction and I/O attribution capture.
+\fi
+
+
+\vspace{-5pt}
+\subsubsection{Task Causality Chain}
+\label{sss:tcc}
+\vspace{-5pt}
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[height=1.75in, width=3.2in]{fig/tcc.pdf}
+\vspace{-6pt}
+\caption{\small Structure of Task Causality Chain. }
+\label{tcc}
+\vspace{-12pt}
+\end{figure}
+
+
+%\vspace{5pt}
+%\noindent{\textbf{Task Causality Chain (TCC).}} 
+Tasks with a causal relationship represent the fact that they serve the same agent event. 
+%The definition of an event is determined by the checkpoint cycle, which is specified within the \ans-agent integrator.
+TCC is proposed to record the chronological sequence of events within a session.
+%as well as the tasks and checkpoint associated with each event.
+Figure~\ref{tcc} shows the structure of TCC. Each session corresponds to a chain, and each node in the chain corresponds to an agent event. 
+Each event contains an information (\textit{Info}) field for recording its metadata (\eg, session ID and request ID) and a pointer to the corresponding checkpoint (\textit{CKPT}).
+In the kernel task structure, TCC incorporates a \texttt{tcc\_event} field to reference the event, and any I/O operations triggered by that task are attributed to the referenced event.
+The \texttt{tcc\_event} is implemented using \textit{bpf\_task\_storage} to avoid intrusive kernel modifications.
+%Whenever a checkpoint is triggered, a new event is added to the chain and it points to the corresponding checkpoint. 
+%The definition of an event is determined by the checkpointing cycle set at the agent level -- for example, it could represent a single conversation turn or a tool call.
+Furthermore, users may initiate multiple sessions to collaboratively work for a task, implying that the events across these sessions are interdependent. 
+In such scenarios, rolling back only the checkpoints of a single session may fail or cause data inconsistency.
+TCC groups dependent sessions into an ``area'' to support cascading rollback across multiple sessions.
+AgentNS assumes that areas do not share data, which must be guaranteed by the user.
+%It adds an `pcc\_tag` field to the task structure (ensuring a non-intrusive approach via the \textit{bpf\_task\_storage}); this field records information about the agent currently served by the task, primarily including the area ID, session ID, and event ID.
+There are four steps for TCC construction: 
+
+\textit{\textbf{1) Chain Initialization.}} 
+Upon creation of a new session, the integrator invokes the \texttt{ans\_create} to initialize a TCC.
+Each TCC is uniquely indexed by an area key and a chain key; both are supplied from userspace, and their mapping to agent events is not hard-coded by \ans.
+In the prototype, these keys are calculated by the integrator from the workspace path and session ID.
+
+%Create a causality chain for a new session (\texttt{ans\_create}). The chain is uniquely identified by the \textit{area} and \textit{chain} keys, which are provided by the agent integrator (\eg, using the workspace path and session ID as these keys).
+
+
+\textit{\textbf{2) Event Association.}} 
+The agent main task may serve different sessions over time, and when it switches sessions, the integrator invokes the \texttt{ans\_attach} to associate a specific event of the target session (\texttt{tcc\_event}) with the main task. Typical invocation points are session resume (attaching the latest event) and subagent startup (attaching the event that triggered the subagent).
+
+%Associate the \texttt{tcc\_event} of the agent main task with the specified event (\texttt{ans\_attach}). It occurs when the object served by the main task switches, \eg, when a session is resumed (attached to the last event) or a subagent is awakened (attached to the event of its main agent).
+%
+%1)main task: atomic attach -> cannot be switched; 2)write task: no time sharing
+%
+%\ding{183} Associate the \texttt{tcc\_event} of the main thread of the session with the last event node in the chain. This step occurs when the session is awakened, either explicitly (via resuming) or implicitly (via coroutine switching).
+
+\textit{\textbf{3) Event Propagation.}} 
+When a system call for task creation or communication is triggered during event execution, TCC copies the \texttt{tcc\_event} from the source task to the destination task, thereby establishing a causal relationship originating from the agent main task.
+A typical case is an agent invoking a tool that performs I/O through Bash or a socket.
+Once a task is tagged with an event, the event tag persists until the task exits or a new propagation flow overwrites it. This mechanism accurately captures causal relationships in most agent scenarios, while its limitations are discussed in~\S\ref{ss:diss}.
+
+%Propagate the \texttt{tcc\_event} to tasks that have a causal relationship with the agent main task so that the I/Os they trigger can be attributed to the same event. TCC achieves this by monitoring the spawning paths of external tasks (\eg, bash, socket) and setting the target \texttt{tcc\_event} of the target task to match that of the main task. Once a task is associated with an event, it maintains that association until it exits or is overwritten by a new propagation flow.
+
+
+\textit{\textbf{4) Event Completion.}} 
+At the end of an event, the integrator invokes the \texttt{ans\_ckpt} to create a new event in TCC. Steps~2 and~3 then repeat for subsequent operations. TCC tracks only tasks originating from the agent main task.
+Tasks outside this scope are either kernel daemons, which do not change the file system state visible to the agent (\eg, asynchronous disk flushing), or non-agent userspace tasks, for which \ans\ provides no rollback guarantees.
+
+%Create a new event in the chain (\texttt{ans\_ckpt}). The process described in step 2 and 3 repeats during subsequent operations. 
+%It is worth noting that TCC does not manage tasks that are not spawned by the main agent task -- for kernel daemon services, they do not alter the file system state visible to the agent (\eg, asynchronous disk flushing); for non-agent userspace tasks, \ans\ provides no rollback guarantees for them.
+
+
+
+
+
+
+
+\vspace{-5pt}
+\subsubsection{Event-based I/O Attribution}
+\label{sss:capture}
+\vspace{-5pt}
+
+%\vspace{5pt}
+%\noindent{\textbf{Event-based I/O Attribution.}} 
+It monitors all write operations, attributes each to the corresponding event, and invokes the C/R module to log the previous state before executing the write.
+Users can configure path filters in \ans\ to exclude I/Os within specified paths from capture (\eg, paths containing agent internal data).
+The I/O attribution process is transparent to agent file operations.
+Currently, \ans\ supports most POSIX file access interfaces.
+
+
+
+
+\vspace{5pt}
+\noindent{\textbf{Metadata Operations.}} 
+%\textit{\textbf{Metadata Operations.}}
+\ans\ captures ten types of metadata write operations by attaching the eBPF programs to the target LSM hooks.
+%The interception of metadata write operations (\eg, \texttt{unlink}, \texttt{mkdir}, \texttt{rename}) relies on LSM hooks. 
+%When eBPF intercepts a metadata operation, it first checks the the \texttt{pcc\_event} of the task that triggered the operation. If the task is not marked, the operation is allowed to proceed immediately; otherwise, the I/O capture process is executed. 
+The eBPF program is lightweight, which only needs to capture the operation information, the old metadata (if needed), and the \texttt{tcc\_event} of the I/O task, and then forward them to the C/R module.
+%which is responsible only for retrieving the \texttt{tcc\_event} of the task and forwarding it to the C/R modual. 
+%The \texttt{tcc\_event} serves as the basis for determining event attribution, and 
+The capture process skips operations where the \texttt{tcc\_event} is null (not performed by an agent).
+%If the task does not contain the \texttt{tcc\_event}, the operation is allowed to proceed immediately.
+For creation operations (\eg, \texttt{create}, \texttt{mkdir}), only the operation information and the \texttt{tcc\_event} need to be captured, because rollback only requires executing their reverse deletion operations.
+%only their operation type needs to be captured, because their state can be restored by executing their inverse operation. 
+%For destructive modification operations (\eg, \texttt{unlink}, \texttt{rename}), however, both the operation type and the old metadata state (\eg, attributes and reference counts) must be captured.
+For modification operations (\eg, \texttt{unlink}, \texttt{rename}, \texttt{chmod}), the old metadata (\eg, name, inode attributes, and reference counts) needs to be captured simultaneously, which is obtained from the \texttt{dentry} of the target directory/file.
+
+
+%the old metadata state must be captured in addition to the operation type.
+%The capture process retrieves this old metadata from the the \texttt{dentry} of the directory/file, including paths, inode attributes, and reference counts.
+%Read-only metadata operations (\eg, \texttt{stat}, \texttt{readdir}) are not captured at all, since they change no state. 
+%The current prototype likewise does not capture extended-attribute updates (\eg, \texttt{setxattr}).
+
+\vspace{5pt}
+\noindent{\textbf{Data Operations.}}
+%\textit{\textbf{Data Operations.}}
+\ans\ supports two types of write operations: file (\texttt{fwrite}) and memory mapping (\texttt{mmap}). Unlike metadata operations, there are no suitable LSM hooks (that can sleep and obtain the required information) for these two write paths. Therefore, the capture of these operations is implemented through the overloading of file operations.
+When a file is opened, the eBPF program checks whether the \texttt{tcc\_event} of the task is null; if not, it replaces the file operations table (\texttt{f\_op}) with a version implemented by \ans\ (\texttt{agentns\_f\_op}) and appends the event information (\texttt{tcc\_event}) after the operations table structure by using the \textit{container\_of} method.
+%When a file is opened, the eBPF program captures the \texttt{tcc\_event} information associated with the operation and invokes the capture module to replace the file operation table (\texttt{file\_operations}) with the version implemented by \ans.
+In the \texttt{agentns\_f\_op}, the write and mmap function pointers are replaced with the \ans-customized implementation (\texttt{agentns\_write\_iter}/\texttt{agentns\_mmap}), while other fields remain consistent with the original operations table. 
+%Additionally, the \texttt{agentns\_f\_op} records the \texttt{tcc\_event} using the \textit{container\_of} pattern.
+
+I/O capture is triggered only by the first write to a data region within each checkpoint cycle.
+For file writes, the \texttt{agentns\_write\_iter} intercepts the operation, logs the old data, and then invokes the native \texttt{write\_iter} to execute the write.
+For memory-mapped writes, the \texttt{agentns\_mmap} performs no logging itself; it invokes the native \texttt{mmap} to establish the mapping and redirects the \texttt{page\_mkwrite} callback to the \ans-customized implementation (\texttt{agentns\_page\_mkwrite}).
+At each checkpoint, \ans\ unmaps the memory-mapped addresses associated with the current checkpoint cycle. A modification to these pages in the next cycle therefore triggers a page fault and invokes the \texttt{agentns\_page\_mkwrite}, which logs the old page before the page fault handler returns.
+
+
+%I/O capture occurs only when data is written for the first time within each checkpoint cycle.
+%For file write, the \texttt{agentns\_write\_iter} captures the write operation, logs the old data, and then invokes the native \texttt{write\_iter} to execute the write operation.
+%For memory mapping write, the \texttt{agentns\_mmap} only invokes the native \texttt{mmap} to perform memory mapping and then point the \texttt{page\_mkwrite} function to the \ans-customized implementation (\texttt{agentns\_page\_mkwrite}). 
+%At each checkpoint, \ans\ unmaps the memory-mapped addresses associated with the current checkpoint cycle; consequently, modifications made to these pages during the next cycle trigger a page fault -- initiating the \texttt{agentns\_page\_mkwrite} —- which logs the old page before the page fault returns.
+
+
+%Before a page is written to for the first time in the checkpoint cycle, the \texttt{agentns\_page\_mkwrite} is triggered and it calls the C/R module to log the old page. Once a checkpoint is executed, the memory mappings from the previous cycle are unmapped, ensuring that subsequent memory mapping writes can be captured.
+
+
+%\textit{\textbf{Read Operations.}}
+
+
+\iffalse
+\vspace{5pt}
+\noindent{\textbf{Handling Coroutines.}} 
+Process/Thread + Coroutine
+\fi
+
+
+\vspace{-5pt}
+\subsubsection{Contributions to Rollback Capability}
+\label{sss:contri}
+\vspace{-5pt}
+
+
+%\vspace{5pt}
+%\noindent{\textbf{Contributions to Rollback Capability.}} 
+%In addition to covering scenarios supported by existing rollback mechanisms, causality-aware I/O capture enables \ans\ to perform correct rollbacks in the following dimensions as well:
+Causality-aware I/O capture resolves the spatial and temporal misalignment of existing C/R mechanisms with the I/O boundaries of agent events, extending the rollback capability of \ans\ to the following scenarios:
+%
+\textit{1) Unrestricted Path Access.}
+Due to spatial boundary misalignment, existing solutions struggle to handle scenarios involving workspaces with indeterminate boundaries and/or multiple workspaces (which require external coordination).
+In contrast, \ans\ is capable of capturing and rolling back arbitrary I/Os across the entire namespace, with the exception of filtered paths and pseudo-file systems (\eg, procfs).
+%
+%\textit{2) Not limited to fixed checkpoint time boundaries.} 
+\textit{2) Asynchronous I/O.}
+Due to temporal boundary misalignment, existing solutions require that all I/Os for the current cycle be fully triggered by the checkpoint timestamp. Consequently, they cannot support an agent triggering background I/Os (\eg, asynchronous subagent).
+\ans\ captures I/O at the agent event granularity, enabling rollback of I/Os that span multiple events.
+
+\iffalse
+%\textit{3) Support for a wider range of file operations.}
+\textit{3) File Operation Compatibility.}
+Exiting ``Stacked FS'' solutions implement rollback mechanisms by taking over the I/O execution, which renders them inherently incapable of supporting certain types of I/O (\eg, direct I/O).
+\ans\ and ``Pre-Copy'' solutions implement the rollback mechanism out-of-band relative to the native I/O path, allowing it to support all I/O types compatible with the underlying file system.
+\fi
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[height=2.2in, width=3.2in]{fig/cr.pdf}
+\vspace{-6pt}
+\caption{\small Design of Parallel-Optimized C/R. 
+%\rfs\ stacks on top of the existing file system, hijacks its cache miss process, and calls user policy through system events
+}
+\label{cr}
+\vspace{-12pt}
+\end{figure}
+
+
+
+\vspace{-5pt}
+\subsection{Parallel-Optimized C/R}
+\label{ss:acr}
+\vspace{-5pt}
+
+%The C/R is designed based on the undo log mechanism, \ie, the operation and old metadata/data are logged before a write operation is performed, and the I/O rollback is performed by replaying the logs in reverse. Undo log is chosen because it enables byte-level incremental logging and can be easily implemented out-of-band within the native I/O path to ensure strong compatibility (without requiring a stacked file system or intrusive kernel modifications).
+%[log structure + PCC 2 C/R]
+The key to reducing end-to-end impact is achieving a favorable trade-off between write and C/R performance.
+Figure~\ref{cr} shows the design of C/R in \ans. 
+%Each event structure is associated with a log entry used to record the operations and old metadata, while the old data is stored in a pre-allocated in-memory data area (2GB by default). 
+Each event structure is associated with a checkpoint log, while the old data is stored in a pre-allocated in-memory data area (2GB by default).
+The entries in the log take the form of a doubly linked list (according to the chronological order of occurrence), where each entry represents an I/O operation. An entry primarily contains the I/O description (\eg, type and location), old metadata, and the index of the old data. 
+The log entries and old data are asynchronously evicted to disk when memory pressure exceeds a certain threshold.
+The core optimization of \ans\ is to overlap C/R overhead with front-end I/O as much as possible through pipeline logging and preview-based restoration.
+
+%Naturally, C/R comes at a cost, and its overhead directly impacts the latency of agent tasks. The core optimization of \ans\ is to overlap the C/R overhead as much as possible beneath front-end I/Os.
+
+
+
+
+
+
+
+\vspace{-5pt}
+\subsubsection{Pipeline Logging}
+\label{sss:ckpt}
+\vspace{-5pt}
+%\vspace{5pt}
+%\noindent{\textbf{Checkpoint Process.}} 
+
+\iffalse
+TCC tags every agent-related task (process/thread) with its corresponding agent event.
+\ans\ records each I/O operation to the undo log before it is applied to the file system. While the agent is running, \ans\ uses eBPF to capture I/O and retrieves the associated event via the \texttt{tcc\_event} of the task that triggered the I/O, and then creates a log entry for that event and records the old metadata and data within it.
+When \texttt{ans\_ckpt} is invoked, \ans\ seals the current event and creates a new event in TCC.
+\fi
+
+
+
+%The \texttt{ans\_ckpt} only updates the TCC state, while the logging occurs with each write operation.
+%The logging process retrieves operation information, old metadata (if any), and the location of the old data (if any) from the I/O capture module.
+
+By amortizing old state logging across individual metadata/data write operations, \ans\ makes the \texttt{ans\_ckpt} lightweight, requiring only a TCC update.
+%The \texttt{ans\_ckpt} updates only the TCC state, whereas logging is performed for each metadata/data write operation.
+For each write, the logging process obtains the operation information, old metadata (if any), and location of the old data (if any) from the I/O capture module.
+\ans\ performs metadata logging serially with front-end I/Os because it is lightweight, while pipelining expensive data logging in parallel.
+%\ans\ uses operation logs for metadata operations to ensure a lightweight implementation.
+%Metadata logging and front-end I/O are performed serially because this process is lightweight, while expensive data logging is performed in parallel using a pipelined approach.
+
+%\textit{\textbf{Metadata Logging.}}
+\iffalse
+For metadata creation operations (\eg, \texttt{create}, \texttt{mkdir}), the undo log needs only to record the operation type, because rollback only requires executing the reverse deletion operations and does not need to depend on the previous state.
+For metadata modification operations (\eg, \texttt{chmod}, \texttt{unlink}, \texttt{rename}), successful rollback requires additionally recording their old metadata, such as permissions, name, \etc\
+In particular, deletion or overwrite-style renaming result in the loss of the data of the target file, so the old data must be logged for rollback.
+To avoid copying files, \ans\ links the target file to a hidden ``trash'' file before the operation executes, ensuring its reference count remains above zero and preventing the file system from reclaiming it.
+\fi
+
+For metadata creation operations (\eg, \texttt{create} and \texttt{mkdir}), the log records only the operation type because rollback simply executes the corresponding deletion operation without depending on the old state.
+For metadata modification operations (\eg, \texttt{chmod}, \texttt{unlink}, and \texttt{rename}), the log additionally records the old metadata, such as permissions and names, required for successful rollback.
+Deletion and overwrite-style renaming may also discard the data of the target file, so the old data must be logged.
+To avoid copying file contents, \ans\ creates a hidden ``trash'' hard link to the target file before executing the operation, keeping its link count nonzero and preventing the file system from reclaiming it.
+
+
+
+%\textit{\textbf{Data Logging.}}
+The copying of old data before data operations are performed is a major overhead of logging. 
+%\ans\ hides this overhead by pipelined the log copying with front-end I/Os.
+In a data write operation, \ans\ uses a thread pool to copy old data to the log at byte granularity, and simultaneously writes the corresponding portion of the new data whose old contents have already been logged using the native write function.
+The logging overhead of large writes can be effectively overlapped because log (memory) copying is faster than front-end file writing, and the main overhead for logging is reduced to a small window of blocking before the pipeline begins.
+By this design, the write performance of large I/O (>128KB) in \ans\ can approach that of a native file system without rollback guarantees.
+For small I/O, the pipeline overhead is greater than the copy itself, so \ans\ uses the natural serial approach, and reduces the checkpoint overhead through byte-level incremental logging.
+The performance loss from small I/O is an unavoidable cost of all rollback mechanisms, while \ans\ outperforms related solutions because it reduces the amount of data copied by using the byte-level log.
+%Although \ans\ still lags behind the native file system in small write performance, this is an unavoidable cost of all rollback mechanisms, and \ans\ is significantly better than existing rollback solutions due to the smaller amount of data copied.
+
+
+
+
+
+
+
+
+\vspace{-5pt}
+\subsubsection{Preview-based Restoration}
+\label{sss:preview}
+\vspace{-5pt}
+
+%\vspace{5pt}
+%\noindent{\textbf{Preview-based Restore.}} 
+%The core work of restore is to replay the reverse operations in the undo log. 
+%In the \texttt{ans\_restore}, it finds the corresponding TCC based on the input parameters and rolls back a given number of preceding events starting from the latest event.
+The \texttt{ans\_restore} locates the target TCC from the input parameters and rolls back the specified number of most recent events.
+\ans\ supports two rollback modes, session and area, which revert events after a specified point within one session or across collaborating sessions, respectively. \ans\ requires users to place sessions with data dependencies or contention in the same area.
+%\hl{Rollback scenarios with conflicts, how to solve?}
+%\ans\ provides two levels of restore: session and area. At the session level, it iterates backward through all log entries in a given session from the current event to the rollback point, and then performs the reverse operation on each one. However, users may use multiple sessions to collaboratively serve a task, which creates dependencies between events in different sessions.
+%\ans\ groups these sessions into an area (defined by TCC) and provides area-level restore, which iterates through the log entries of sessions within the same area after the target rollback point and performs the reverse operation in reverse chronological order.
+
+%\ans\ leverages the old data stored in the log to quickly build a view, called a preview, that is consistent with the rollback state for upper-layer applications, allowing data copying and upper-layer file access to proceed concurrently.
+
+
+
+
+\vspace{5pt}
+\noindent{\textbf{Preview and Log Replay.}}
+%\textit{\textbf{Preview.}}
+The main restoration overhead comes from reverse log replay, which can copy large amounts of data and block front-end file access.
+When restoration begins, \ans\ cancels in-flight I/Os issued by agent tasks in the target session/area and collects the events to be rolled back (the scope depends on the restore type).
+\ans\ then uses the old data in the logs to quickly expose a preview of the post-rollback file system state to the user (agent), while performing the required data copying in the background to reduce front-end I/O blocking.
+Because preview nesting is currently unsupported, the \texttt{ans\_restore} blocks until any ongoing background restoration completes.
+
+%\ans\ leverages old data from the logs to quickly build a preview of the file system state after rollback for the user (agent), while the data copying for the rollback is performed in the background, thereby reducing the time spent blocking the front-end I/Os.
+%Currently, preview does not support nesting; therefore, the \texttt{ans\_restore} will be blocked if the current background restoration is not yet complete.
+%The restore mechanism cancels the in-flight I/Os from the agent processes/threads for the current session/area and collects events that are pending rollback in the session/area (the scope is depending on the restore type). 
+
+The preview-based restoration consists of three steps:
+\textit{1) Preview Construction.} \ans\ scans the log entries of the target events, creates a \texttt{preview\_inode} for each affected file, and builds a range tree that maps file offsets to old data in the log.
+\textit{2) Metadata Restoration.} For most I/O types, \ans\ applies the reverse operation using the operation type and old metadata when necessary. For deletion operations, it links the logged hard link of the old file back to the original path or recreates the directory. For writes, it truncates the file to its previous size and defers data copying to the next asynchronous step. Front-end I/O is blocked only until this step completes.
+\textit{3) Background Data Restoration.} A background thread traverses the preview inode table and writes the old data of each file back to the underlying file system. This step does not distinguish among write types (\eg, overwrite, append, and truncate), because metadata restoration has already recovered the file size and the data index in each \texttt{preview\_inode} points to the oldest data version.
+
+
+
+%1) Preview Construction. It scans the log entries for the target events, creates a \texttt{preview\_inode} for each file, and build a range tree to index the file offset to the old data in the log.
+%2) Metadata Restoration. For most types of I/O, metadata restoration simply requires performing the reverse operation based on the operation type and the old metadata (if necessary).
+%For deletion-type operations, it links the hardlink of the old file (recorded in the log) back to the original path or recreates the directory. 
+%For write operations, it truncates the file to its previous size but performs the data copy asynchronously in the next step. 
+%The front-end I/O only needs to be blocked until this step is completed.
+%3) Background Data Restoration. A background thread traverses the preview inode table and write the old data of each file in the preview back to the underlying file system. Data restoration does not need to distinguish the type of write operation (\eg, overwrite, append, truncate), because the file size has already been restored in the metadata restoration step, and the data index in the preview inode points to the oldest version of the data.
+
+
+
+\vspace{5pt}
+\noindent{\textbf{File Access in Preview.}}
+Figure~\ref{cr} shows how the preview serves read and write access to data covered by the log during restoration.
+When a file tracked by \ans\ is opened, its \texttt{read/write\_iter} callbacks are replaced with \texttt{agentns\_read/write\_iter}, which consults the \texttt{preview\_inode} index for each page and routes the access either to the preview or the underlying file system.
+If previewed data is overwritten, it is skipped during background restoration. The write path uses the old data indexed by the preview to generate the log before writing the new data directly to the underlying file system.
+After background restoration completes, \ans\ destroys the preview and returns file access to the normal workflow.
+The preview is visible only to agents attached to \ans, while other users see the final file system state only after background restoration completes. This behavior is reasonable under the assumption that external users do not interfere with agent tasks.
+
+%Preview servers read and write access to data involved in the log during restoration.
+%When a file tracked by \ans\ is opened, its \texttt{read/write\_iter} is overloaded to \texttt{agentns\_read/write\_iter}, which obtains the position of each page through the index in the preview inode and determines whether the operation accesses preview or redirects to the underlying file system.
+%Specifically, if data in the preview is overwritten, this data is skipped in the restoration process, while write operations use the data indexed in the preview to generate the log and then directly write the new data to the underlying file system.
+%After the background data restoration is complete, the preview will be destroyed, and file access will revert to the normal workflow.
+%It's important to note that the preview is only visible to agents attached to \ans, while other users will only see the final file system state after the background restoration is complete. This is reasonable if we assume that external users will not interfere with the agents' tasks.
+
+
+
+
+\vspace{-5pt}
+\subsection{Discussion}
+\label{ss:diss}
+\vspace{-5pt}
+The design, implementation, and practical use of \ans\ raise the following points for discussion:
+
+\textit{\textbf{1) Scenario Constraints:}}
+%It is worth noting that in some indirect I/O scenarios, PCC relies on the coordination of the agent framework to function correctly. 
+The key to rollback capability of \ans\ lies in the ability to correctly construct the TCC, which is limited by the following scenarios:
+\textit{1) Black-box causal propagation:} 
+I/O requests are propagated to a specific process/thread for execution in a manner invisible to TCC (\ie, shared memory), whereas TCC can only monitor propagation based on system calls (\eg, fork and socket). Rollback in this case requires coordination with the upper-layer application, \eg, by having an agent replace the tool.
+%For example, a tool invoked by the agent uses shared memory to trigger a process to perform the I/O.
+%PCC only tracks external programs invoked via kernel mechanisms; for invocations relying on userspace mechanisms (\eg, shared memory).
+\textit{2) Ambiguous causal relationship:} 
+I/O cannot be accurately attributed to a single agent event. One example case is multiple sessions accessing the same data concurrently. Because its correctness is an undefined state, the agent will try its best to avoid it. 
+Another example case involves an I/O service performing I/O that aggregates operations across sessions (\eg, database). In this case, rollback relies on the service providing a WAL (Write-Ahead Log) mechanism, whereas \ans\ simply needs to correctly roll back the I/O associated with the WAL.
+
+
+\textit{\textbf{2) Non-Agent I/O.}}
+\ans\ does not roll back non-agent (human-driven) I/O. Once a file or directory is modified by an external task not attached to \ans, rollback skips all earlier log entries associated with that specific object, thereby preserving the external modification. Subsequent agent modifications to the object are still checkpointed and restored normally. This policy relies on two assumptions. First, all agents in the system are attached to \ans, so all uncertain I/Os triggered by LLMs are protected. Second, human actions take precedence. When a user modifies an object previously changed by an agent, \ans\ treats the modification as approval of the preceding agent operations followed by an intentional human operation.
+
+
+%\ans\ does not provide the rollback capability of non-agent (human-driven) I/Os.
+%If files/directories are modified by tasks (processes/threads) not attached to \ans, they will be skipped during rollback and will remain in the state after the non-agent task modification (subsequent agent modifications will be checkpointed/restored as usual).
+%This strategy is based on two reasonable assumptions. 
+%First, all agents in the system are attached to \ans, thus all uncertain I/Os triggered by LLM are being protected.
+%Second, human behavior takes precedence, \ie, when a user modifies an object previously modified by an agent, it is equivalent to human approval of the previous agent-driven operations followed by the execution of certain operations.
+
+
+\textit{\textbf{3) Persistence and Crash Consistency.}} 
+\ans\ provides asynchronous persistence, \ie, checkpoint flushing is performed in the background or when the agent exits.
+This persistent level is used because checkpoint is a high-frequency operation.
+For example, in real-world scenarios, checkpoint intervals can reach the second level and occur concurrently (\eg, in multi-path retries), while immediate persistence would increase the end-to-end latency of the agent task several times over.
+Crash consistency is divided into two dimensions. 
+1) For file access, \ans\ does not change the existing crash consistency guarantees because I/O occurs directly in the underlying file system.
+2) For rollback, the checkpoint and its associated files/directories are atomically synchronized, meaning that for a persisted snapshot, the operations recorded by it can be consistently rolled back. 
+%\hl{This level of consistency is sufficient in most cases because the simultaneous occurrence of LLM error (requiring rollback) and system crash is rare.}
+%Conversely, checkpoints that are not yet persisted may fail to roll back.
+
+%Crash rollback is not supported (should be shutdown in normal way). 
+
+%3) Complex external applications
+
+
+
+
+
+\vspace{-5pt}
+\subsection{Agent Integration}
+\label{ss:inter}
+\vspace{-5pt}
+
+We integrate \ans\ into two mainstream agents, Claude Code and OpenClaw.
+%The integration of these two agents essentially maps agent runtime events to the checkpoint period of AgentNS and provides a restore tool embedded within the agent for the user.
+%The integrator is implemented based on the native hook mechanism of the agents, allowing third-party developers to non-intrusively inject custom processing logic into the agent workflow.
+The integrator is designed based on the hook and tool mechanisms natively provided by the agent, without requiring intrusive modifications to the agent framework.
+The integration of C/R in these two agents is the same: both call the \texttt{ans\_ckpt} on the request stop hook and provide an embedded restore tool that allows users to roll back the I/Os at the request level.
+In addition, the internal data paths of the agent (\eg, memory and context) are added to the filter table of \ans, thus preventing them from being captured and rolled back.
+The agent needs to be started via CLI wrapper of \ans\ (\eg, \texttt{agentns claude}), which bootstraps the agent main task and injects the necessary environment configuration.
+
+
+%The main difference in the integration of these two agents lies in I/O capture. 
+The main challenge in agent integration is correct I/O capture. In principle, before performing write operations, the agent invokes the \texttt{ans\_attach} to associate its main task with the current event (request), allowing the \texttt{tcc\_event} to propagate correctly. Many agents use a coroutine architecture in which the main task time-shares multiple sessions/subagents; because the kernel cannot observe coroutines, implementing this approach directly would require intrusive agent modifications. The \ans\ integrator fully leverages the hook and tool mechanisms provided by agents to enable correct and non-intrusive integration. Mainstream agents allow LLMs to perform writes only through tools (\eg, edit, Bash, and MCP), so the integrator associates the main task with the corresponding event before executing each write-capable tool. I/O issued within the tool must fall outside the restricted scenarios of \ans\ described in~\S\ref{ss:diss}.
+
+
+%The main challenge in agent integration lies in I/O capture.
+%The basic approach (principle) is that the agent calls the \texttt{ans\_attach} to associate the main task with the event (request) it is currently serving before performing write operations, thus allowing the \texttt{tcc\_event} to propagate correctly.
+%Many agents employ a coroutine architecture, where the main task serves multiple sessions/subagents in a time-sharing manner. However, coroutines not perceived by the kernel, making it difficult to implement basic approach without intrusively modifying the agent.
+%To ensure non-intrusive integration, we leverage the hook and tool mechanisms of the agent to implement correct I/O capture.
+%In mainstream agents, LLMs only perform write operations through various tools (\eg, edit, bash, MCP). Therefore, the integrator needs to associate the agent main task with the event before the writable tool is executed.
+%In addition, the I/O within the tool must meet the scenario constraints of \ans\ (described in~\S\ref{ss:diss}).
+ 
+
+%\vspace{5pt}
+%\noindent{\textbf{OpenClaw.}} 
+\textbf{\textit{OpenClaw.}}
+%It adopts a coroutine architecture, \ie, a single main thread serves different sessions in a time-sharing manner. 
+It allows users to replace its built-in tools by disabling and reimplementing them. The integrator wraps each write-capable tool, which forks a child process to execute the native write logic. Immediately before the fork, the wrapper invokes \texttt{ans\_attach} to associate the main task with the current event (determined from the tool-call context). OpenClaw treats each subagent as an independent session (coroutine), so its integration follows the same workflow as a regular session. The only difference occurs in the subagent spawn hook, which associates the subagent session with the event in the main session that triggered it (\ie, all events generated by the subagent are attributed to a certain main agent event). Because OpenClaw has no workspace abstraction, \texttt{ans\_attach} uses the same area ID across all sessions, while the session and request IDs serve as the chain and event keys, respectively.
+
+%It allows users to reload the built-in tools by disabling and reimplementing them.
+%The integrator encapsulates each writable tool, which forks child process to execute native write logic, and simultaneously invokes the \texttt{ans\_attach} before forking to associate the main task with the current eve{}nt (depending on the context of the tool call).
+%The subagent is treated as an independent session in OpenClaw (coroutine), so its integration is the same as a regular session, except that in the subagent spawn hook, the subagent session is associated with the event of the main session that triggered it (\ie, all events generated by the subagent will be attributed to a certain main agent event).
+%In the \texttt{ans\_attach}, the same area ID is used across all sessions because there is no concept of a workspace in OpenClaw, while the session and request IDs are used for chain and event keys, respectively.
+
+
+
+%\vspace{5pt}
+%\noindent{\textbf{Claude Code.}} 
+\textbf{\textit{Claude Code.}}
+It does not allow users to override built-in tools, so the integrator invokes \texttt{ans\_attach} from the \textit{PreToolUse} hook before each tool execution, associating the main process (and its threads) with the current event. This approach is safe for the main agent (without subagents) because Claude Code follows a one-process-one-session model and serves requests within a session chronologically, preventing the main process from being time-shared by other events between the hook and tool execution. Subagents, however, run as coroutines and may take over the main process during this interval to serve a subagent from a previous request, causing the I/O generated by the subagent to be incorrectly attributed. To prevent this, the integrator configures the agent to prohibit subagents from running across requests (this restriction can be removed through intrusive agent modification). In \texttt{ans\_attach}, the workspace path (hash value), session ID, and request ID serve as the area, chain, and event keys, respectively.
+
+
+%It does not allow users to overload built-in tools, so the integrator calls the \texttt{ans\_attach} on the hook before the tool is used (\textit{PreToolUse}), which associates main process (and its threads) with the current event before the tool is executed.
+%This solution is feasible for the main agent (without subagents) because Claude Code adopts a one-process-one-session model, meaning the main process will serve requests within a single session in chronological order. Therefore, the main process is not time-shared by other events during the interval between the \textit{PreToolUse} hook and tool execution.
+%However, subagents are coroutines, which can cause the agent main process to be taken over to serve a subagent belonging to a previous request during the hook-execution interval, causing the I/O generated by the subagent to be incorrectly attributed.
+%To address this, the integrator prevents subagents from running across requests via agent configuration (this restriction can be overcome by intrusively modifying the agent).
+%In the \texttt{ans\_attach}, the workspace path (hash value), session ID, and request ID are used as the area, chain, and event keys, respectively.
+
+
+\iffalse
+%It adopts a one-process-one-session architecture, so the integrator only needs to attach the agent main process (including its child threads) to the latest event of that session at the session start hook.
+%area
+The workspace path (hash value) and session ID are used as the area and chain keys of the \texttt{ans\_attach}, respectively. That it, the area-level restoration will apply to all sessions within the same workspace.
+%subagent
+For the subagent, it is a coroutine on the agent main thread, awakened when asynchronous tasks complete (\ie, LLM calls, I/Os). 
+This means that when the main agent is processing the current request, its main thread may be temporarily taken over to serve a subagent belonging to a previous request, causing the I/O generated by the subagent to be incorrectly attributed.
+%However, the kernel cannot detect coroutine switching, and the Claude Code does not provide a corresponding hook.
+However, coroutine switching is transparent to kernel and Claude Code. 
+%This means that while the main agent is processing the current request, a subagent from a previous request might be performing I/O.
+The solution is to create a mapping between the subagent ID and the current event of the main agent at the subagent start hook, and then encapsulate writable tools to dynamically attach the execution process/thread to the event when handling subagent I/O, thus ensuring that asynchronous subagents are correctly attributed.
+\fi
+
+
+
+
+
+
+
+
+
+%--------------------------------------------------------------------------------------
+
+
+
+

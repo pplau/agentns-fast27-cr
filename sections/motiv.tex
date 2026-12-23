@@ -1,0 +1,149 @@
+\vspace{-5pt}
+\section{Background}
+\label{s:bg}
+
+
+
+
+\begin{table}[t]
+\caption{\small Comparison of Rollback Solutions. The symbols ``\ding{51}'', ``\ding{109}'', ``\ding{55}'' represent high, medium, and low, respectively.}
+\vspace{-5pt}
+\footnotesize
+\setlength{\tabcolsep}{0.6mm}{
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+                                                                       & \textbf{\begin{tabular}[c]{@{}c@{}}Typical \\ System\end{tabular}}              & \textbf{\begin{tabular}[c]{@{}c@{}}Rollb.\\ Cap. \end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}C/R\\ Perf.\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Write\\ Perf.\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}FS\\ Compat.\end{tabular}} \\ \midrule
+\textbf{\begin{tabular}[c]{@{}c@{}}Pre-Copy\end{tabular}} & Rewind~\cite{rewind}, Git                                                                     & \ding{55}/\ding{109}                                                              & \ding{55}                                                            & \ding{51}                                                           & \ding{51}                                                             \\ \midrule
+\textbf{\begin{tabular}[c]{@{}c@{}}Stacked\\ FS\end{tabular}}       & \begin{tabular}[c]{@{}c@{}}BranchFS~\cite{branchfs_arxiv_26}, YoloFS~\cite{yolofs_sosp_26}, \\ ContextFS~\cite{contextfs}, DeltaFS~\cite{deltabox_arxiv_26}\end{tabular} & \ding{55}                                                                & \ding{109}/\ding{51}                                                            & \ding{55}                                                           & \ding{51}                                                             \\ \midrule
+\textbf{\begin{tabular}[c]{@{}c@{}}Snapshot\\ FS\end{tabular}}      & Btrfs~\cite{btrfs_tos_13}, ZFS~\cite{zfs_fast_03}                                                                      & \ding{55}                                                                & \ding{109}                                                            & \ding{109}                                                           & \ding{55}                                                             \\ \midrule
+\textbf{\begin{tabular}[c]{@{}c@{}}Stacked\\ Namespace\end{tabular}}                                                     & \ans\ (this work)                                                             & \ding{51}                                                                & \ding{51}                                                            & \ding{109}/\ding{51}                                                         & \ding{51}                                                             \\ \bottomrule
+\end{tabular}
+}
+\vspace{-1.5em}
+\label{cmp}
+\end{table}
+
+
+
+
+
+\vspace{-5pt}
+\subsection{Agent Uncertainty}
+\vspace{-5pt}
+
+%[What is agents. Claude/opencode/openclaw/...]
+An agent is an autonomous system that leverages a large language model (LLM) to plan and take actions to achieve a specific goal. 
+Agents are widely used in various fields, such as vibe coding (\eg, Claude Code~\cite{claude_code}, Codex~\cite{codex_agent}, OpenCode~\cite{opencode}) and personal assistance (\eg, OpenClaw~\cite{openclaw}, Hermes~\cite{hermes_agent}). 
+%Mainstream agents adopt the ReAct (reasoning and acting) model~\cite{}, and they mainly consist of two layers: LLM service and harness, which are used for action decision-making and action execution, respectively.
+%
+However, the inherent uncertainty of LLMs means that agents cannot always perform operations as expected~\cite{hallucination_tois_25,hallucination_csur_23,toolbehonest_emnlp_24,agent_risks_iclr_24}, which includes two situations:
+%This uncertainty manifests itself in two situations. 
+1) Action error -- the agent executes an incorrect action due to LLM hallucinations or problematic prompts (\eg, unexpectedly deleting/modifying user data). 
+%For example, issues regarding agents erroneously deleting or modifying user data are frequently reported across various communities~\cite{}.
+2) Task failure -- the agent correctly executes the planned operations but fails to complete the task and alters the runtime environment (\eg, multi-path retries in complex tasks). 
+%For example, vibe coding often requires multiple rounds of trial and error to complete complex tasks.
+These situations affect the file system state, causing system malfunctions.
+However, managing the impact of agent uncertainty is costly, requiring significant additional time/tokens, and can even lead to permanent system corruption.
+
+%Restoring the state of user data (files) would come at a high cost should such uncertain situations occur.
+%Regarding user data, the occurrence of such uncertain situations could entail high costs -- the inability to restore the data to its original state, or the need for significant time, tokens, or other resources to effect recovery.
+
+Agents provide certain approaches to guard against the uncertainty. One simple approach is user authorization, which requires humans to analyze the impact of each sensitive action. Another approach is using sandboxes (\eg, Bubblewrap~\cite{bubblewrap}, E2B~\cite{e2b}, DeltaBox~\cite{deltabox_arxiv_26}, AgentEVN~\cite{agentenv}) to restrict the scope of the LLM's actions and create an isolated execution environment for it.
+These approaches cannot eliminate the consequences of agent uncertainty, but primarily prevent and reduce its impact.
+For example, user authorization for long-term tasks remains prone to decision-making errors; 
+sandboxes can only limit the scope of the impact of uncertainty.
+%sandbox only guards against action error in task with predictable behavior (\eg, where access paths are deterministic).
+%and is ineffective against action failed unless an additional rollback mechanism is implemented. 
+Even more concerning is that, users may not use these defensive measures at all in some scenarios.
+%To this end, agent scenarios place a strong demand on file rollback mechanisms, which serve as the final line of defense against uncertainty.
+%To this end, agents place a strong demand on the rollback mechanisms, which allows for the correct reversal of data after unintended modification/deletion, thereby complementing the aforementioned approaches to address agent uncertainty.
+To this end, aforementioned approaches cannot prevent unintended data modification/deletion, and agents have a strong need for on rollback mechanisms in addition to existing defensive approaches.
+
+
+%File operations triggered by uncontrolled agents introduces behavioral uncertainty (\eg, unexpected writes/deletions/asynchronous I/Os) and scope uncertainty (\eg, accessing data in arbitrary paths).
+%This includes performing incorrect operations (\eg, accidentally deleting data) and performing correct operations but with results that do not meet expectations (\eg, RL post-training).
+
+
+%Regarding the I/O component, this uncertainty necessitates that the file system supports rollback capabilities.
+
+
+%[how to handle uncertainty]
+%The agent harness uses a variety of solutions to control the uncertainty of LLMs, which can be categorized into two types:
+
+
+
+
+
+\vspace{-5pt}
+\subsection{File Rollback Mechanisms}
+\vspace{-5pt}
+
+%This work focuses on the rollback mechanism of file state, which operates in conjunction with rollback mechanisms for other components (\eg, memory state).
+As shown in Table~\ref{cmp}, agents impose multi-dimensional requirements on file rollback mechanisms: 
+\textit{Rollback Capability} -- maximizing the scope of scenarios that can be rolled back; 
+\textit{C/R performance} -- low latency for checkpoint and restore operations; 
+\textit{Write Performance} -- minimizing performance overhead on standard file operations; 
+\textit{FS Compatibility} -- independence from specific file systems. 
+%\textit{Security} -- minimizing the impact of agent uncertainty on the rollback mechanism itself.
+Existing rollback mechanisms can be categorized into three types:
+
+%[1.pre-copy mechanisms: rewind, git ..]
+\textit{\textbf{Pre-Copy.}}
+These solutions are implemented on top of file systems, which copy data to backup files before it is modified.
+For example, Rewind is the built-in rollback tool in Claude Code that provides C/R for files directly modified by the agent framework; Git relies on version control to provide C/R for code.
+%For this type, the old data is copied to backup files before modification. Typical solutions include rollback tools built into the agent (\eg, \texttt{/rewind} in Claude Code) and \texttt{git}.
+They offer strong file system compatibility and minimal impact on file operations. 
+%as they are implemented by directly invoking native system calls.
+However, they suffer from suboptimal rollback coverage because they can only capture the portion of I/O triggered by the agent. For example, Rewind is limited to paths that can be anticipated by the LLM, while Git is restricted to modifications of the codebase.
+Furthermore, they suffer from high C/R overhead due to the lack of fine-grained awareness of file modifications. 
+%and their fully userspace implementation compromises security (\eg, replicas could be accidentally deleted).
+%Additionally, they incur high checkpoint/restore overhead due to their inability to detect file modifications at a granular level.
+%However, they are constrained by coverage limitations and the checkpoint/restore overhead, as they lack the ability to detect modifications to arbitrary files at a fine-grained level.
+
+
+
+%[2.Stacked rollback mechanisms: branchfs, contextfs, yolofs]
+\textit{\textbf{Stacked FS.}}
+These solutions are implemented based on stacked file systems, which create a directory (new path) and support rollback for it.
+For example, \texttt{BranchFS}~\cite{branchfs_arxiv_26} uses FUSE to create isolated COW branches; \texttt{YoloFS}~\cite{yolofs_sosp_26} stages file system mutations made by the agent for user auditing, commit, and rollback.
+%This type of solutions (\eg, BranchFS~\cite{}, ContextFS~\cite{}, DeltaFS~\cite{}) create a branch (mounted to a new path) for a specific directory by a stacked file system (\eg, FUSE, OverlayFS), and support rollback of that branch.
+They ensure compatibility with any underlying file system. 
+However, their rollback capability is constrained to performing C/R only on I/Os that fall within their mount paths and deterministic checkpoint time ranges.
+Although \texttt{YoloFS} supports redirecting the root path of a specified process to its mount path using \texttt{pivot\_root}, thereby removing the dependence of the rollback mechanism on a predetermined directory, it still struggles to accurately track process relationships during agent execution.
+%but their rollback coverage is limited because the checkpoint can only be performed based on deterministic subtree and temporal boundaries.
+Furthermore, they deliver good C/R performance, which is achieved by amortizing the overhead of old data copying over the write operations.
+%they improve C/R speed at the expense of file access performance.
+%The security of these solutions is related to how they are implemented.
+
+%[3.specify fs snapshot: btrfs, zfs]
+\textit{\textbf{Snapshot FS.}}
+These solutions provide C/R capabilities within the kernel file systems.
+For example, \texttt{Btrfs}~\cite{btrfs_tos_13} uses block-level COW to create a subvolume for C/R.
+They deliver solid C/R performance by deeply integrating rollback mechanisms and data management, but this also introduces a significant overhead to file access performance.
+Meanwhile, their rollback coverage is suboptimal, for reasons similar to those of the ``Stacked FS'' solutions.
+%Some kernel file systems come with built-in rollback capabilities (\eg, Btrfs~\cite{} and ZFS~\cite{}), ensuring high performance for checkpoint/restart and file operations through the deep integration of rollback mechanisms and data management, while kernel-level implementation provides robust security.
+%However, they share similar limitations with the stacked FS solutions in terms of coverage. 
+For the FS compatibility, they are tied to specific file systems, meaning users need to migrate their data, which is impractical in industrial scenarios.
+
+
+%[comparison]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

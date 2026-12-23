@@ -1,0 +1,1453 @@
+% REVIEWED BIBLIOGRAPHY CANDIDATES.
+% This file is saved separately and is not referenced by agentns.tex.
+%
+% Suggested candidate pool for the 30 active empty citations:
+% sections/intro.tex:6   -> react_iclr_23,llm_agent_survey_fcs_24,
+%                           generative_agents_uist_23,voyager_tmlr_24,
+%                           swe_agent_neurips_24
+% sections/intro.tex:12  -> tree_search_tmlr_25,lats_icml_24,
+%                           reflexion_neurips_23,tree_of_thoughts_neurips_23
+% sections/intro.tex:13  -> crab_arxiv_26,deltabox_arxiv_26,isolategpt_ndss_25,
+%                           firecracker_nsdi_20,firecracker_gvisor_vee_20,
+%                           rund_atc_22,faasm_atc_20
+% sections/intro.tex:26  -> rewind
+% sections/intro.tex:29  -> branchfs_arxiv_26 and yolofs_sosp_26
+% sections/intro.tex:34  -> btrfs_tos_13
+% sections/motiv.tex:17  -> branchfs_arxiv_26,contextfs,yolofs_sosp_26,deltabox_arxiv_26
+% sections/motiv.tex:18  -> btrfs_tos_13,zfs_fast_03
+% sections/motiv.tex:36  -> claude_code,codex_agent,opencode,openclaw,hermes_agent
+% sections/motiv.tex:39  -> hallucination_tois_25,hallucination_csur_23,
+%                           truthfulqa_acl_22,selfcheckgpt_emnlp_23,
+%                           toolbehonest_emnlp_24,agent_risks_iclr_24,
+%                           agentbench_iclr_24,taubench_iclr_25
+% sections/motiv.tex:51  -> bubblewrap,e2b,deltabox_arxiv_26,agentenv
+% sections/motiv.tex:108 -> branchfs_arxiv_26 and yolofs_sosp_26
+% sections/motiv.tex:121 -> btrfs_tos_13
+% sections/rbench.tex:168 -> agentsight_pacmi_25,wap5_www_06,
+%                            blackbox_tracing_sosp_03,precisetracer_tpds_12
+% sections/eval.tex:6    -> deepseek_v4_arxiv_26
+% sections/eval.tex:346  -> enron_ecml_04
+% sections/eval.tex:363  -> tpcc
+%
+% Notes for review:
+% 1. DeltaFS is a mechanism introduced by the DeltaBox paper, so both names map
+%    to deltabox_arxiv_26 rather than to an unrelated system named DeltaFS.
+% 2. The source text spells AgentENV as AgentEVN; the entry below uses the
+%    official project name. No LaTeX source has been changed.
+% 3. The existing key `codex` in agentns.bib is the 2021 Codex model paper.
+%    `codex_agent` below denotes the current coding-agent product.
+% 4. AgenticOS 2026 has no formal proceedings, so BranchFS is cited through
+%    its archived paper rather than as a proceedings publication.
+% 5. AgentSight documents LLM-assisted causal correlation, but does not itself
+%    establish the stronger claim "only probabilistic tracking" in rbench.tex.
+% 6. The shared BranchFS/YoloFS description in intro.tex:29 does not precisely
+%    describe YoloFS, although the YoloFS citation itself is the intended paper.
+% 7. Tree of Thoughts supports multi-path reasoning and backtracking, but not
+%    retries with file-system side effects; it is an optional citation at
+%    intro.tex:12 rather than a substitute for LATS/Reflexion/Tree Search.
+% 8. WAP5, black-box tracing, and PreciseTracer support the limitations of
+%    probabilistic request/event attribution, but they are not agent-specific.
+%    Use them at rbench.tex:168 only if the claim is broadened accordingly.
+% 9. The multi-entry lines above are candidate pools; they need not all appear
+%    in the final citation cluster.
+
+@inproceedings{react_iclr_23,
+author = {Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and Karthik Narasimhan and Yuan Cao},
+title = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2023},
+}
+
+@article{llm_agent_survey_fcs_24,
+author = {Lei Wang and Chen Ma and Xueyang Feng and Zeyu Zhang and Hao Yang and Jingsen Zhang and Zhiyuan Chen and Jiakai Tang and Xu Chen and Yankai Lin and Wayne Xin Zhao and Zhewei Wei and Jirong Wen},
+title = {A Survey on Large Language Model Based Autonomous Agents},
+journal = {Frontiers of Computer Science},
+year = {2024},
+volume = {18},
+pages = {186345},
+}
+
+@inproceedings{generative_agents_uist_23,
+author = {Joon Sung Park and Joseph C. O'Brien and Carrie Jun Cai and Meredith Ringel Morris and Percy Liang and Michael S. Bernstein},
+title = {Generative Agents: Interactive Simulacra of Human Behavior},
+booktitle = {Proceedings of the ACM Symposium on User Interface Software and Technology (UIST)},
+year = {2023},
+}
+
+@article{voyager_tmlr_24,
+author = {Guanzhi Wang and Yuqi Xie and Yunfan Jiang and Ajay Mandlekar and Chaowei Xiao and Yuke Zhu and Linxi Fan and Anima Anandkumar},
+title = {{Voyager}: An Open-Ended Embodied Agent with Large Language Models},
+journal = {Transactions on Machine Learning Research},
+year = {2024},
+}
+
+@inproceedings{swe_agent_neurips_24,
+author = {John Yang and Carlos E. Jimenez and Alexander Wettig and Kilian Lieret and Shunyu Yao and Karthik Narasimhan and Ofir Press},
+title = {{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2024},
+}
+
+@article{tree_search_tmlr_25,
+author = {Jing Yu Koh and Stephen McAleer and Daniel Fried and Ruslan Salakhutdinov},
+title = {Tree Search for Language Model Agents},
+journal = {Transactions on Machine Learning Research},
+year = {2025},
+}
+
+@inproceedings{lats_icml_24,
+author = {Andy Zhou and Kai Yan and Michal Shlapentokh-Rothman and Haohan Wang and Yu-Xiong Wang},
+title = {Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models},
+booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+year = {2024},
+}
+
+@inproceedings{reflexion_neurips_23,
+author = {Noah Shinn and Federico Cassano and Ashwin Gopinath and Karthik Narasimhan and Shunyu Yao},
+title = {{Reflexion}: Language Agents with Verbal Reinforcement Learning},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2023},
+}
+
+@inproceedings{tree_of_thoughts_neurips_23,
+author = {Shunyu Yao and Dian Yu and Jeffrey Zhao and Izhak Shafran and Thomas L. Griffiths and Yuan Cao and Karthik Narasimhan},
+title = {Tree of Thoughts: Deliberate Problem Solving with Large Language Models},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2023},
+}
+
+@article{crab_arxiv_26,
+author = {Tianyuan Wu and Chaokun Chang and Lunxi Cao and Wei Gao and Wei Wang},
+title = {{Crab}: A Semantics-Aware Checkpoint/Restore Runtime for Agent Sandboxes},
+journal = {arXiv preprint arXiv:2604.28138},
+year = {2026},
+}
+
+@misc{rewind,
+author = {Anthropic},
+title = {{Checkpointing}},
+howpublished = {\url{https://code.claude.com/docs/en/checkpointing}},
+year = "2026",
+month = Sep,
+}
+
+% AgenticOS 2026 has no formal proceedings; cite the archived paper.
+@article{branchfs_arxiv_26,
+author = {Cong Wang and Yusheng Zheng},
+title = {Fork, Explore, Commit: {OS} Primitives for Agentic Exploration},
+journal = {arXiv preprint arXiv:2602.08199},
+year = {2026},
+}
+
+@misc{contextfs,
+author = {THU Storage},
+title = {{ContextFS}: Context File System for Agentic {AI}},
+howpublished = {\url{https://github.com/thustorage/ContextFS}},
+year = "2026",
+month = Sep,
+}
+
+@inproceedings{yolofs_sosp_26,
+author = {Shawn Wanxiang Zhong and Junxuan Liao and Jing Liu and Mai Zheng and Andrea C. Arpaci-Dusseau and Remzi H. Arpaci-Dusseau},
+title = {Don't Let {AI} Agents {YOLO} Your Files: Information and Control in Agent-Native Filesystems},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+year = {2026},
+}
+
+@article{deltabox_arxiv_26,
+author = {Yunpeng Dong and Jingkai He and Shiqi Liu and Yuze Hou and Dong Du and Zhonghu Xu and Si Yu and Baochuan Yang and Yubin Xia and Haibo Chen},
+title = {{DeltaBox}: Scaling Stateful {AI} Agents with Millisecond-Level Sandbox Checkpoint/Rollback},
+journal = {arXiv preprint arXiv:2605.22781},
+year = {2026},
+}
+
+@inproceedings{isolategpt_ndss_25,
+author = {Yuhao Wu and Franziska Roesner and Tadayoshi Kohno and Ning Zhang and Umar Iqbal},
+title = {{IsolateGPT}: An Execution Isolation Architecture for {LLM}-Based Agentic Systems},
+booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+year = {2025},
+}
+
+@inproceedings{firecracker_nsdi_20,
+author = {Alexandru Agache and Marc Brooker and Andreea Florescu and Alexandra Iordache and Anthony Liguori and Rolf Neugebauer and Phil Piwonka and Diana-Maria Popa},
+title = {{Firecracker}: Lightweight Virtualization for Serverless Applications},
+booktitle = {Proceedings of the USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+year = {2020},
+}
+
+@inproceedings{firecracker_gvisor_vee_20,
+author = {Anjali and Tyler Caraza-Harter and Michael M. Swift},
+title = {Blending Containers and Virtual Machines: A Study of {Firecracker} and {gVisor}},
+booktitle = {Proceedings of the ACM SIGPLAN/SIGOPS International Conference on Virtual Execution Environments (VEE)},
+year = {2020},
+}
+
+@inproceedings{rund_atc_22,
+author = {Zijun Li and Jiagan Cheng and Quan Chen and Eryu Guan and Zizheng Bian and Yi Tao and Bin Zha and Qiang Wang and Weidong Han and Minyi Guo},
+title = {{RunD}: A Lightweight Secure Container Runtime for High-density Deployment and High-concurrency Startup in Serverless Computing},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2022},
+}
+
+@inproceedings{faasm_atc_20,
+author = {Simon Shillaker and Peter Pietzuch},
+title = {{Faasm}: Lightweight Isolation for Efficient Stateful Serverless Computing},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2020},
+}
+
+@article{btrfs_tos_13,
+author = {Ohad Rodeh and Josef Bacik and Chris Mason},
+title = {{BTRFS}: The {Linux} {B-Tree} Filesystem},
+journal = {ACM Transactions on Storage},
+year = {2013},
+volume = {9},
+number = {3},
+pages = {9:1-9:32},
+}
+
+@inproceedings{zfs_fast_03,
+author = {Matt Ahrens and Jeff Bonwick and Val Henson and Mark Maybee and Mark Shellenbaum},
+title = {The Zettabyte File System},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year = {2003},
+}
+
+@misc{claude_code,
+author = {Anthropic},
+title = {{Claude Code}},
+howpublished = {\url{https://code.claude.com/docs}},
+year = "2026",
+month = Sep,
+}
+
+@misc{codex_agent,
+author = {OpenAI},
+title = {{Codex}},
+howpublished = {\url{https://openai.com/codex/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{opencode,
+author = {OpenCode},
+title = {{OpenCode}: The Open Source {AI} Coding Agent},
+howpublished = {\url{https://opencode.ai/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{openclaw,
+author = {OpenClaw},
+title = {{OpenClaw}: Open-Source Personal {AI} Assistant},
+howpublished = {\url{https://openclaw.ai/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{hermes_agent,
+author = {Nous Research},
+title = {{Hermes Agent}},
+howpublished = {\url{https://github.com/NousResearch/hermes-agent}},
+year = "2026",
+month = Sep,
+}
+
+@article{hallucination_tois_25,
+author = {Lei Huang and Weijiang Yu and Weitao Ma and Weihong Zhong and Zhangyin Feng and Haotian Wang and Qianglong Chen and Weihua Peng and Xiaocheng Feng and Bing Qin and Ting Liu},
+title = {A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions},
+journal = {ACM Transactions on Information Systems},
+year = {2025},
+volume = {43},
+number = {2},
+pages = {42:1-42:55},
+}
+
+@article{hallucination_csur_23,
+author = {Ziwei Ji and Nayeon Lee and Rita Frieske and Tiezheng Yu and Dan Su and Yan Xu and Etsuko Ishii and Yejin Bang and Andrea Madotto and Pascale Fung},
+title = {Survey of Hallucination in Natural Language Generation},
+journal = {ACM Computing Surveys},
+year = {2023},
+volume = {55},
+number = {12},
+pages = {248:1-248:38},
+}
+
+@inproceedings{truthfulqa_acl_22,
+author = {Stephanie Lin and Jacob Hilton and Owain Evans},
+title = {{TruthfulQA}: Measuring How Models Mimic Human Falsehoods},
+booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+year = {2022},
+}
+
+@inproceedings{selfcheckgpt_emnlp_23,
+author = {Potsawee Manakul and Adian Liusie and Mark Gales},
+title = {{SelfCheckGPT}: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models},
+booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+year = {2023},
+}
+
+@inproceedings{toolbehonest_emnlp_24,
+author = {Yuxiang Zhang and Jing Chen and Junjie Wang and Yaxin Liu and Cheng Yang and Chufan Shi and Xinyu Zhu and Zihao Lin and Hanwen Wan and Yujiu Yang and Tetsuya Sakai and Tian Feng and Hayato Yamana},
+title = {{ToolBeHonest}: A Multi-Level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models},
+booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+year = {2024},
+}
+
+@inproceedings{agent_risks_iclr_24,
+author = {Yangjun Ruan and Honghua Dong and Andrew Wang and Silviu Pitis and Yongchao Zhou and Jimmy Ba and Yann Dubois and Chris J. Maddison and Tatsunori Hashimoto},
+title = {Identifying the Risks of {LM} Agents with an {LM}-Emulated Sandbox},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2024},
+}
+
+@inproceedings{agentbench_iclr_24,
+author = {Xiao Liu and Hao Yu and Hanchen Zhang and Yifan Xu and Xuanyu Lei and Hanyu Lai and Yu Gu and Hangliang Ding and Kaiwen Men and Kejuan Yang and Shudan Zhang and Xiang Deng and Aohan Zeng and Zhengxiao Du and Chenhui Zhang and Sheng Shen and Tianjun Zhang and Yu Su and Huan Sun and Minlie Huang and Yuxiao Dong and Jie Tang},
+title = {{AgentBench}: Evaluating {LLM}s as Agents},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2024},
+}
+
+@inproceedings{taubench_iclr_25,
+author = {Shunyu Yao and Noah Shinn and Pedram Razavi and Karthik Narasimhan},
+title = {{{$\tau$}-bench}: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2025},
+}
+
+@misc{bubblewrap,
+author = {Bubblewrap Developers},
+title = {{Bubblewrap}: Low-Level Unprivileged Sandboxing Tool},
+howpublished = {\url{https://github.com/containers/bubblewrap}},
+year = "2026",
+month = Sep,
+}
+
+@misc{e2b,
+author = {E2B},
+title = {{E2B}: Secure Cloud Sandboxes for {AI} Agents},
+howpublished = {\url{https://github.com/e2b-dev/E2B}},
+year = "2026",
+month = Sep,
+}
+
+@misc{agentenv,
+author = {KVCache.AI},
+title = {{AgentENV}: Running Agent Environments at Scale},
+howpublished = {\url{https://github.com/kvcache-ai/AgentENV}},
+year = "2026",
+month = Sep,
+}
+
+@inproceedings{agentsight_pacmi_25,
+author = {Yusheng Zheng and Yanpeng Hu and Tong Yu and Andi Quinn},
+title = {{AgentSight}: System-Level Observability for {AI} Agents Using {eBPF}},
+booktitle = {Proceedings of the Workshop on Practical Adoption Challenges of ML for Systems (PACMI)},
+year = {2025},
+}
+
+@inproceedings{wap5_www_06,
+author = {Patrick Reynolds and Janet L. Wiener and Jeffrey C. Mogul and Marcos K. Aguilera and Amin Vahdat},
+title = {{WAP5}: Black-Box Performance Debugging for Wide-Area Systems},
+booktitle = {Proceedings of the International Conference on World Wide Web (WWW)},
+year = {2006},
+}
+
+@inproceedings{blackbox_tracing_sosp_03,
+author = {Marcos K. Aguilera and Jeffrey C. Mogul and Janet L. Wiener and Patrick Reynolds and Athicha Muthitacharoen},
+title = {Performance Debugging for Distributed Systems of Black Boxes},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+year = {2003},
+}
+
+@article{precisetracer_tpds_12,
+author = {Bo Sang and Jianfeng Zhan and Gang Lu and Haining Wang and Dongyan Xu and Lei Wang and Zhihong Zhang and Zhen Jia},
+title = {Precise, Scalable, and Online Request Tracing for Multitier Services of Black Boxes},
+journal = {IEEE Transactions on Parallel and Distributed Systems},
+year = {2012},
+volume = {23},
+number = {6},
+pages = {1159-1167},
+}
+
+@article{deepseek_v4_arxiv_26,
+author = {{DeepSeek-AI} and others},
+title = {{DeepSeek-V4}: Towards Highly Efficient Million-Token Context Intelligence},
+journal = {arXiv preprint arXiv:2606.19348},
+year = {2026},
+}
+
+@inproceedings{enron_ecml_04,
+author = {Bryan Klimt and Yiming Yang},
+title = {The {Enron} Corpus: A New Dataset for Email Classification Research},
+booktitle = {Proceedings of the European Conference on Machine Learning (ECML)},
+year = {2004},
+}
+
+@misc{tpcc,
+author = {Transaction Processing Performance Council},
+title = {{TPC Benchmark C} Standard Specification, Revision 5.11},
+howpublished = {\url{https://www.tpc.org/TPC_Documents_Current_Versions/pdf/tpc-c_v5.11.0.pdf}},
+year = "2010",
+month = Feb,
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@inproceedings{infless_asplos_22,
+author = {Yang, Yanan and Zhao, Laiping and Li, Yiming and Zhang, Huanyu and Li, Jie and Zhao, Mingyang and Chen, Xingzhen and Li, Keqiu},
+title = {{INFless}: a native serverless system for low-latency, high-throughput inference},
+year = {2022},
+booktitle = {Proceedings of the ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+}
+
+@inproceedings{maas_bigdata_23,
+author={Gan, Wensheng and Wan, Shicheng and Yu, Philip S.},
+booktitle={Proceedings of the IEEE International Conference on Big Data (BigData)},
+title={{Model-as-a-Service (MaaS)}: A Survey},
+year={2023},
+}
+
+@misc{chatgpt,
+author = {OpenAI},
+title = {Introducing {ChatGPT}},
+howpublished = {\url{https://openai.com/blog/chatgpt/}},
+year =  "2025",
+month =  Sep,
+}
+
+@article{llama2,
+title={Llama 2: Open Foundation and Fine-Tuned Chat Models},
+author={Hugo Touvron and Louis Martin and Kevin Stone and Peter Albert and Amjad Almahairi and Yasmine Babaei and Nikolay Bashlykov and Soumya Batra and Prajjwal Bhargava and Shruti Bhosale and Dan Bikel and Lukas Blecher and Cristian Canton Ferrer and Moya Chen and Guillem Cucurull and David Esiobu and Jude Fernandes and Jeremy Fu and Wenyin Fu and Brian Fuller and Cynthia Gao and Vedanuj Goswami and Naman Goyal and Anthony Hartshorn and Saghar Hosseini and Rui Hou and Hakan Inan and Marcin Kardas and Viktor Kerkez and Madian Khabsa and Isabel Kloumann and Artem Korenev and Punit Singh Koura and Marie-Anne Lachaux and Thibaut Lavril and Jenya Lee and Diana Liskovich and Yinghai Lu and Yuning Mao and Xavier Martinet and Todor Mihaylov and Pushkar Mishra and Igor Molybog and Yixin Nie and Andrew Poulton and Jeremy Reizenstein and Rashi Rungta and Kalyan Saladi and Alan Schelten and Ruan Silva and Eric Michael Smith and Ranjan Subramanian and Xiaoqing Ellen Tan and Binh Tang and Ross Taylor and Adina Williams and Jian Xiang Kuan and Puxin Xu and Zheng Yan and Iliyan Zarov and Yuchen Zhang and Angela Fan and Melanie Kambadur and Sharan Narang and Aurelien Rodriguez and Robert Stojnic and Sergey Edunov and Thomas Scialom},
+journal={arXiv preprint arXiv:2307.09288},
+year={2023}
+}
+
+@article{codex,
+title={Evaluating Large Language Models Trained on Code},
+author={Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and Henrique Ponde de Oliveira Pinto and Jared Kaplan and Harri Edwards and Yuri Burda and Nicholas Joseph and Greg Brockman and Alex Ray and Raul Puri and Gretchen Krueger and Michael Petrov and Heidy Khlaaf and Girish Sastry and Pamela Mishkin and Brooke Chan and Scott Gray and Nick Ryder and Mikhail Pavlov and Alethea Power and Lukasz Kaiser and Mohammad Bavarian and Clemens Winter and Philippe Tillet and Felipe Petroski Such and Dave Cummings and Matthias Plappert and Fotios Chantzis and Elizabeth Barnes and Ariel Herbert-Voss and William Hebgen Guss and Alex Nichol and Alex Paino and Nikolas Tezak and Jie Tang and Igor Babuschkin and Suchir Balaji and Shantanu Jain and William Saunders and Christopher Hesse and Andrew N. Carr and Jan Leike and Josh Achiam and Vedant Misra and Evan Morikawa and Alec Radford and Matthew Knight and Miles Brundage and Mira Murati and Katie Mayer and Peter Welinder and Bob McGrew and Dario Amodei and Sam McCandlish and Ilya Sutskever and Wojciech Zaremba},
+journal={arXiv preprint arXiv:2107.03374},
+year={2021}
+}
+
+@misc{copilt,
+author = {GitHub},
+title = {Copilot},
+howpublished = {\url{https://github.com/features/copilot}},
+year =  "2025",
+month =  Sep,
+}
+
+@inproceedings {blitz_osdi_25,
+author={Dingyan Zhang and Haotian Wang and Yang Liu and Xingda Wei and Yizhou Shan and Rong Chen and Haibo Chen},
+title = {{BlitzScale}: Fast and Live Large Model Autoscaling with {O(1)} Host Caching},
+booktitle = {Proceedings of the USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
+year = {2025},
+}
+
+@inproceedings {sllm_osdi_24,
+author = {Yao Fu and Leyang Xue and Yeqi Huang and Andrei-Octavian Brabete and Dmitrii Ustiugov and Yuvraj Patel and Luo Mai},
+title = {{ServerlessLLM}: Low-Latency Serverless Inference for Large Language Models},
+booktitle = {Proceedings of the USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
+year = {2024},
+}
+
+@inproceedings {xfuse_atc_21,
+author = {Qianbo Huai and Windsor Hsu and Jiwei Lu and Hao Liang and Haobo Xu and Wei Chen},
+title = {{XFUSE}: An Infrastructure for Running Filesystem Services in User Space},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2021},
+}
+
+@inproceedings {rfuse_fast_24,
+author = {Kyu-Jin Cho and Jaewon Choi and Hyungjoon Kwon and Jin-Soo Kim},
+title = {{RFUSE}: Modernizing Userspace Filesystem Framework through Scalable {Kernel-Userspace} Communication},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year = {2024},
+}
+
+@inproceedings {fetchbpf_atc_24,
+author = {Xuechun Cao and Shaurya Patel and Soo Yee Lim and Xueyuan Han and Thomas Pasquier},
+title = {{FetchBPF}: Customizable Prefetching Policies in {Linux} with {eBPF}},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2024},
+}
+
+@inproceedings {pageflex_atc_25,
+author       = {Anil Yelam and
+Kan Wu and
+Zhiyuan Guo and
+Suli Yang and
+Rajath Shashidhara and
+Wei Xu and
+Stanko Novakovic and
+Alex C. Snoeren and
+Kimberly Keeton},
+title = {{PageFlex}: Flexible and Efficient User-space Delegation of {Linux} Paging Policies with {eBPF}},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2025},
+}
+
+@inproceedings{cache_sosp_25,
+author={Tal Zussman and Ioannis Zarkadas and Jeremy Carin and Andrew Cheng and Hubertus Franke and Jonas Pfefferle and Asaf Cidon},
+title = {cache\_ext: Customizing the Page Cache with {eBPF}},
+year = {2025},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+}
+
+@misc{nvlink,
+author = {NVIDIA},
+title = {{NVLink}},
+howpublished = {\url{https://www.nvidia.com/en-us/data-center/nvlink/}},
+year =  "2025",
+month =  Sep,
+}
+
+@ARTICLE{hccs_micro_21,
+author={Xia, Jing and Cheng, Chuanning and Zhou, Xiping and Hu, Yuxing and Chun, Peter},
+journal={IEEE Micro},
+title={Kunpeng 920: The First 7-nm Chiplet-Based 64-Core ARM SoC for Cloud Services},
+year={2021},
+volume={41},
+number={5},
+pages={67-75},
+}
+
+@misc{ray,
+author = {Anyscale},
+title = {{Ray Serve}: Scalable and Programmable Serving},
+howpublished = {\url{https://docs.ray.io/en/latest/serve/index.html}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{k8s,
+author = {Kubernetes},
+title = {Production-Grade Container Orchestration},
+howpublished = {\url{https://kubernetes.io/}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{vllm-ascend,
+author = {vLLM},
+title = {{vLLM} {Ascend} Plugin},
+howpublished = {\url{https://github.com/vllm-project/vllm-ascend}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{mindspore,
+author = {MindSpore},
+title = {Open source deep learning training/inference framework},
+howpublished = {\url{https://www.mindspore.cn/en}},
+year =  "2025",
+month =  Sep,
+}
+
+@inproceedings {flacio_fast_25,
+author = {Yubo Liu and Hongbo Li and Mingrui Liu and Rui Jing and Jian Guo and Bo Zhang and Hanjun Guo and Yuxin Ren and Ning Jia},
+title = {{FlacIO}: Flat and Collective {I/O} for Container Image Service},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year = {2025},
+}
+
+@inproceedings {arch_fast_03,
+author = {Nimrod Megiddo and Dharmendra S. Modha},
+title = {{ARC}: A {Self-Tuning}, Low Overhead Replacement Cache},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year = {2003},
+}
+
+@misc{fadvise,
+author = {Niki Rahimi},
+title = {fadvise(2) - {Linux} man page},
+howpublished = {\url{https://linux.die.net/man/2/fadvise}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{sharegpt,
+author = {ShareGPT},
+title = {{ShareGPT}},
+howpublished = {\url{https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{oai,
+author = {OpenAI},
+title = {{OpenAI}},
+howpublished = {\url{https://openai.com/}},
+year =  "2025",
+month =  Sep,
+}
+
+
+@misc{ma,
+author = {Huawei Cloud},
+title = {{ModelArts}},
+howpublished = {\url{https://www.huaweicloud.com/product/modelarts.html}},
+year =  "2025",
+month =  Sep,
+}
+
+@misc{bl,
+author = {Alibaba Cloud},
+title = {Bailian},
+howpublished = {\url{https://bailian.console.aliyun.com/}},
+year =  "2025",
+month =  Sep,
+}
+
+
+@inproceedings{deepserve,
+author = {Junhao Hu and Jiang Xu and Zhixia Liu and Yulong He and Yuetao Chen and Hao Xu and Jiang Liu and Jie Meng and Baoquan Zhang and Shining Wan and Gengyuan Dan and Zhiyu Dong and Zhihao Ren and Changhong Liu and Tao Xie and Dayun Lin and Qin Zhang and Yue Yu and Hao Feng and Xusheng Chen and Yizhou Shan},
+title = {{DeepServe}: Serverless Large Language Model Serving at Scale},
+year = {2025},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+
+@inproceedings{extfuse,
+author = {Ashish Bijlani and Umakishore Ramachandran},
+title = {Extension Framework for File Systems in User space},
+year = {2019},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{crossfetch_asplos_24,
+author = {Garg, Shaleen and Zhang, Jian and Pitchumani, Rekha and Parashar, Manish and Xie, Bing and Kannan, Sudarsun},
+title = {{CrossPrefetch}: Accelerating {I/O} Prefetching for Modern Storage},
+year = {2024},
+booktitle = {Proceedings of the ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+}
+
+@misc{boom,
+author = {openEuler},
+title = {Intelligence {BooM}},
+howpublished = {\url{https://atomgit.com/openeuler/llm_solution}},
+year =  "2025",
+month =  Sep,
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+@inproceedings{slacker,
+author    = {Tyler Harter and Brandon Salmon and Rose Liu and Andrea C. Arpaci-Dusseau and Remzi H. Arpaci-Dusseau},
+title     = {Slacker: Fast Distribution with Lazy Docker Containers},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year      = {2016},
+}
+
+@inproceedings{dadi,
+author = {Huiba Li and Yifan Yuan and Rui Du and Kai Ma and Lanzheng Liu and Windsor Hsu},
+title = {{DADI}: Block-Level Image Service for Agile and Elastic Application Deployment},
+year = {2020},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@Misc{crfs,
+author = {Google},
+title = {CRFS},
+howpublished = {\url{https://github.com/google/crfs}},
+year =  "2024",
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{ext4-dax,
+author= "Jonathan Corbet",
+howpublished = {\url{https://lwn.net/Articles/717953}},
+title = {{EXT4-DAX}},
+year =  "2017",
+month =  Sep,
+lastaccessed = "Sep 22, 2020",
+}
+
+@Misc{nydus,
+author = {Nydus},
+title = {Nydus},
+howpublished = {\url{https://nydus.dev/}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{dragonfly,
+author = {Dragonfly},
+title = {Dragonfly},
+howpublished = {\url{https://github.com/dragonflyoss}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{overlayfs,
+author = {Linux Kernel},
+title = {{OverlayFS}},
+howpublished = {\url{https://docs.kernel.org/filesystems/overlayfs.html}},
+year =  "2025",
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{criu,
+author = {CRIU},
+title = {CRIU},
+howpublished = {\url{https://criu.org}},
+year =  "2025",
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{ebpf,
+author = {eBPF},
+title = {eBPF},
+howpublished = {\url{https://ebpf.io/}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{dadi-t,
+author = {DADI},
+title = {DADI Trace},
+howpublished = {\url{https://github.com/containerd/accelerated-container-image/blob/main/docs/trace-prefetch.md}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{estargz,
+author = {estargz},
+title = {estargz},
+howpublished = {\url{https://github.com/containerd/stargz-snapshotter}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{opene,
+author = {openEuler},
+title = {openEuler 22.03 LTS},
+howpublished = {\url{https://www.openeuler.org/en/download/archive/detail/?version=openEuler%2022.03%20LTS}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{keras,
+author = {Keras},
+title = {Keras},
+howpublished = {\url{https://keras.io/}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+@Misc{mnist,
+author = {mnist},
+title = {mnist dataset},
+howpublished = {\url{https://yann.lecun.com/exdb/mnist/}},
+month =  Sep,
+lastaccessed = "Sep 18, 2024",
+}
+
+
+
+@inproceedings{azure,
+author = {Mohammad Shahrad and Rodrigo Fonseca and Íñigo Goiri and Gohar Chaudhry and Paul Batum and
+Jason Cooke and Eduardo Laureano and Colby Tresness and Mark Russinovich and Ricardo Bianchini},
+title = {Serverless in the Wild: Characterizing and Optimizing the Serverless Workload at a Large Cloud Provider},
+year = {2020},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{sock,
+author = {Edward Oakes and Leon Yang and Dennis Zhou and Kevin Houck and Tyler Harter and
+Andrea C. Arpaci-Dusseau and Remzi H. Arpaci-Dusseau},
+title = {SOCK: Rapid Task Provisioning with Serverless-Optimized Containers},
+year = {2018},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{rainbow,
+author = {Hanfei Yu and Rohan Basu Roy and Christian Fontenot and Devesh Tiwari and Jian Li and
+Hong Zhang and Hao Wang and Seung-Jong Park},
+title = {RainbowCake: Mitigating Cold-starts in Serverless with Layer-wise Container Caching and Sharing},
+year = {2024},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+}
+
+@inproceedings{mitosis,
+author = {Xingda Wei and Fangming Lu and Tianxia Wang and Jinyu Gu and Yuhan Yang and Rong Chen and Haibo Chen},
+title = {No Provisioned Concurrency: Fast RDMA-codesigned Remote Fork for Serverless Computing},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI)},
+year = {2023},
+}
+
+@inproceedings{erofs,
+author = {Xiang Gao and Mingkai Dong and Xie Miao and Wei Du and Chao Yu and Haibo Chen},
+title = {EROFS: A Compression-friendly Readonly File System for Resource-scarce Devices},
+year = {2019},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{ceph,
+author = {Sage A. Weil and Scott A. Brandt and Ethan L. Miller and Darrell D. E. Long and Carlos Maltzahn},
+title = {Ceph: A Scalable, High-Performance Distributed File System},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI)},
+year = {2006},
+}
+
+@inproceedings{faascache,
+author = {Alexander Fuerst and Prateek Sharma},
+title = {FaasCache: Keeping Serverless Computing Alive with Greedy-Dual Caching},
+year = {2021},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+}
+
+@inproceedings{pagu,
+author = {Zijun Li and Linsong Guo and Quan Chen and Jiagan Cheng and Chuhao Xu and Deze Zeng and Zhuo Song and Tao Ma and Yong Yang and Chao Li and Minyi Guo},
+title = {Help Rather Than Recycle: Alleviating Cold Startup in Serverless Computing Through Inter-Function Container Sharing},
+year = {2022},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{flashcube,
+author = {Zhen Lin and Kao-Feng Hsieh and Yu Sun and Seunghee Shin and Hui Lu},
+title = {Flashcube: Fast provisioning of serverless functions with streamlined container runtimes},
+year = {2021},
+booktitle = {Proceedings of the Workshop on Programming Languages and Operating Systems},
+}
+
+@inproceedings{seuss,
+author = {James Cadden and Thomas Unger and Yara Awad and Han Dong and Orran Krieger and Jonathan Appavoo},
+title = {SEUSS: skip redundant paths to make serverless fast},
+year = {2020},
+booktitle = {Proceedings of the European Conference on Computer Systems (EuroSys)},
+}
+
+@inproceedings{catalyzer,
+author = {Dong Du and Tianyi Yu and Yubin Xia and Binyu Zang and Guanglu Yan and Chenggang Qin and
+Qixuan Wu and Haibo Chen},
+title = {Catalyzer: Sub-millisecond Startup for Serverless Computing with Initialization-less Booting},
+year = {2020},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+}
+
+@inproceedings{duph,
+author    = {Nannan Zhao and Hadeel Albahar and Subil Abraham and Keren Chen and Vasily Tarasov and Dimitrios Skourtis and Lukas Rupprecht and Ali Anwar and Ali R. Butt},
+title     = {DupHunter: Flexible High-Performance Deduplication for Docker Registries},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year      = {2020},
+}
+
+@article{daditos,
+author       = {Huiba Li and Zhihao Zhang and Yifan Yuan and Rui Du and Kai Ma and Lanzheng Liu and Yiming Zhang and Windsor Hsu},
+title        = {Block-level Image Service for the Cloud},
+journal      = {ACM Transactions on Storage},
+volume       = {20},
+number       = {1},
+year         = {2024},
+}
+
+@inproceedings{vmstore,
+author    = {Gideon Glass and Arjun Gopalan and Dattatraya Koujalagi and Abhinand
+Palicherla and Sumedh Sakdeo},
+title     = {Logical Synchronous Replication in the Tintri VMstore File System},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year      = {2018},
+}
+
+@inproceedings{criu-m,
+author    = {Ranjan Sarpangala Venkatesh and Till Smejkal and Dejan S. Milojicic and Ada Gavrilovska},
+title     = {Fast In-Memory CRIU for Docker Containers},
+booktitle = {Proceedings of the International Symposium on Memory Systems (MemSys)},
+year      = {2019},
+}
+
+@inproceedings{fsc,
+author    = {Kristen Carlson Accardi},
+title     = {Enabling Docking Station Support for the {Linux} Kernel},
+booktitle = {Proceedings of the Linux Symposium},
+year      = {2006},
+}
+
+@inproceedings{starlight,
+author    = {Jun Lin Chen and Daniyal Liaqat and Moshe Gabel and Eyal de Lara},
+title     = {Starlight: Fast Container Provisioning on the Edge and over the WAN},
+booktitle = {Proceedings of the USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+year      = {2022},
+}
+
+@inproceedings{wharf,
+author    = {Chao Zheng and Lukas Rupprecht and Vasily Tarasov and Douglas Thain and Mohamed
+Mohamed and Dimitrios Skourtis and Amit S. Warke and Dean Hildebrand},
+title     = {Wharf: Sharing Docker Images in a Distributed File System},
+booktitle = {Proceedings of the ACM Symposium on Cloud Computing (SoCC)},
+year      = {2018},
+}
+
+
+@inproceedings{peek,
+author = {Liang Wang and Mengyuan Li and Yinqian Zhang and Thomas Ristenpart and Michael Swift1},
+title = {Peeking Behind the Curtains of Serverless Platforms},
+year = {2018},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+@inproceedings{die_isca_13,
+author = {Jevdjic, Djordje and Volos, Stavros and Falsafi, Babak},
+title = {Die-Stacked {DRAM} Caches for Servers: Hit Ratio, Latency, or Bandwidth? Have It All with Footprint Cache},
+year = {2013},
+booktitle = {Proceedings of the International Symposium on Computer Architecture (ISCA'13)},
+}
+
+@inproceedings{stacked_isca_15,
+author = {Akin, Berkin and Franchetti, Franz and Hoe, James C.},
+title = {Data Reorganization in Memory Using 3D-Stacked DRAM},
+year = {2015},
+booktitle = {Proceedings of the International Symposium on Computer Architecture (ISCA'15)},
+}
+
+@article{pcm_micro_10,
+author={Lee, Benjamin C. and Zhou, Ping and Yang, Jun and Zhang, Youtao and Zhao, Bo and Ipek, Engin and Mutlu, Onur and Burger, Doug},
+journal={IEEE Micro},
+title={Phase-Change Technology and the Future of Main Memory},
+year={2010},
+volume={30},
+number={1},
+pages={143-143},
+}
+
+@misc{3D_XPoint,
+author = {Intel},
+title = {3D XPoint Breakthrough Non-Volatile Memory},
+url = {https://www.intel.com/content/www/us/en/architecture-and-technology/intel-micron-3d-xpoint-webcast.html},
+}
+
+@inproceedings{cxl_atc_22,
+author = {Donghyun Gouk and Sangwon Lee and Miryeong Kwon and Myoungsoo Jung},
+title = {Direct Access, {High-Performance} Memory Disaggregation with {DirectCXL}},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2022},
+}
+
+@misc{close_3d_point,
+author = {Ryan Smith},
+title = {Intel to Wind Down Optane Memory Business - 3D XPoint Storage Tech Reaches Its End},
+url = {https://www.anandtech.com/show/17515/intel-to-wind-down-optane-memory-business},
+}
+
+%booktitle = {Proceedings of the 2020 USENIX Conference on Usenix Annual Technical Conference, (USENIX ATC'20)},
+@inproceedings{mmio_atc_20,
+author = {Choi, Jungsik and Hong, Jaewan and Kwon, Youngjin and Han, Hwansoo},
+title = {Libnvmmio: Reconstructing Software IO Path with Failure-Atomic Memory-Mapped Interface},
+year = {2020},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+@inproceedings{cache_hotstorge_18,
+author = {Wang, Ying and Jiang, Dejun and Xiong, Jin},
+title = {Caching or Not: Rethinking Virtual File System for Non-Volatile Main Memory},
+year = {2018},
+booktitle = {Proceedings of Conference on Hot Topics in Storage and File Systems (HotStorage'18)},
+}
+
+@inproceedings{map_fast_21,
+author    = {Ian Neal and Gefei Zuo and Eric Shiple and Tanvir Ahmed Khan and Youngjin Kwon and Simon Peter and Baris Kasikci},
+title     = {Rethinking File Mapping for Persistent Memory},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'21)},
+year      = {2021},
+}
+
+@INPROCEEDINGS{char_date_22,
+author={Wang, Yongfeng and Fu, Yinjin and Liu, Yubo and Chen, Zhiguang and Xiao, Nong},
+booktitle={Proceedings of Design, Automation \& Test in Europe Conference \& Exhibition (DATE'22)},
+title={Characterizing and Optimizing Hybrid DRAM-PM Main Memory System with Application Awareness},
+year={2022},
+}
+
+@inproceedings {ctfs_fast_22,
+author = {Ruibin Li and Xiang Ren and Xu Zhao and Siwei He and Michael Stumm and Ding Yuan},
+title = {{ctFS}: Replacing File Indexing with Hardware Memory Translation through Contiguous File Allocation for Persistent Memory},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST'22)},
+year = {2022},
+}
+
+@inproceedings{scmfs_sc_11,
+author = {Wu, Xiaojian and Reddy, A. L. Narasimha},
+title = {SCMFS: A File System for Storage Class Memory},
+year = {2011},
+booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC'11)},
+}
+
+%booktitle = {Proceedings of the 14th Usenix Conference on File and Storage Technologies (FAST'16)},
+@inproceedings{nova,
+author = {Xu, Jian and Swanson, Steven},
+title = {{NOVA}: A Log-Structured File System for Hybrid Volatile/Non-Volatile Main Memories},
+year = {2016},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+}
+
+%booktitle = {Proceedings of the 27th ACM Symposium on Operating Systems Principles (SOSP'19)},
+@inproceedings{splitfs_sosp_19,
+author = {Kadekodi, Rohan and Lee, Se Kwon and Kashyap, Sanidhya and Kim, Taesoo and Kolli, Aasheesh and Chidambaram, Vijay},
+title = {SplitFS: Reducing Software Overhead in File Systems for Persistent Memory},
+year = {2019},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP'19)},
+}
+
+%booktitle = {Proceedings of the ACM SIGOPS 28th Symposium on Operating Systems Principles (SOSP'21)},
+@inproceedings{winefs_sosp_21,
+author = {Kadekodi, Rohan and Kadekodi, Saurabh and Ponnapalli, Soujanya and Shirwadkar, Harshad and Ganger, Gregory R. and Kolli, Aasheesh and Chidambaram, Vijay},
+title = {{WineFS}: A Hugepage-Aware File System for Persistent Memory That Ages Gracefully},
+year = {2021},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP'21)},
+}
+
+%booktitle = {19th {USENIX} Conference on File and Storage Technologies (FAST'21)},
+@inproceedings{KucoFS_fast_21,
+author    = {Youmin Chen and Youyou Lu and Bohong Zhu and Andrea C. Arpaci{-}Dusseau and Remzi H. Arpaci{-}Dusseau and Jiwu Shu},
+title     = {Scalable Persistent Memory File System with Kernel-Userspace Collaboration},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'21)},
+year      = {2021},
+}
+
+%booktitle = {Proceedings of the 2020 USENIX Conference on Usenix Annual Technical Conference (USENIX ATC'20)},
+@inproceedings{twizzler_atc_20,
+author = {Bittman, Daniel and Alvaro, Peter and Mehra, Pankaj and Long, Darrell D. E. and Miller, Ethan L.},
+title = {Twizzler: A Data-Centric OS for Non-Volatile Memory},
+year = {2020},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+%booktitle = {16th USENIX Symposium on Operating Systems Design and Implementation (OSDI'22)},
+@inproceedings{zio_osdi_22,
+author = {Timothy Stamler and Deukyeon Hwang and Amanda Raybuck and Wei Zhang and Simon Peter},
+title = {{zIO}: Accelerating {IO-Intensive} Applications with Transparent {Zero-Copy} {IO}},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI'22)},
+year = {2022},
+}
+
+@INPROCEEDINGS{daxvm_micro_22,
+author={Alverti, Chloe and Karakostas, Vasileios and Kunati, Nikhita and Goumas, Georgios and Swift, Michael},
+booktitle={Proceedings of the IEEE/ACM International Symposium on Microarchitecture (MICRO'22)},
+title={{DaxVM}: Stressing the Limits of Memory as a File Interface},
+year={2022},
+}
+
+@inproceedings{jnvm_sosp_21,
+author = {Lefort, Anatole and Pipereau, Yohan and Amponsem, Kwabena and Sutra, Pierre and Thomas, Ga\"{e}l},
+title = {J-NVM: Off-Heap Persistent Objects in Java},
+year = {2021},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP'21)},
+}
+
+%booktitle = {Proceedings of the Sixteenth International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'11)},
+@inproceedings{mnem_asplos_11,
+author = {Volos, Haris and Tack, Andres Jaan and Swift, Michael M.},
+title = {Mnemosyne: Lightweight Persistent Memory},
+year = {2011},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'11)},
+}
+
+@article{pallocator_vldb_17,
+author = {Oukid, Ismail and Booss, Daniel and Lespinasse, Adrien and Lehner, Wolfgang and Willhalm, Thomas and Gomes, Gr\'{e}goire},
+title = {Memory Management Techniques for Large-Scale Persistent-Main-Memory Systems},
+year = {2017},
+issue_date = {August 2017},
+publisher = {VLDB Endowment},
+volume = {10},
+number = {11},
+journal = {Proc. VLDB Endow.},
+month = {aug},
+pages = {1166-1177},
+numpages = {12}
+}
+
+@inproceedings{pangolin_atc_11,
+author = {Zhang, Lu and Swanson, Steven},
+title = {Pangolin: A Fault-Tolerant Persistent Memory Programming Library},
+year = {2019},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+}
+
+%booktitle = {Proceedings of the Eleventh European Conference on Computer Systems (EuroSys'16)},
+@inproceedings{tier_eurosys_16,
+author = {Dulloor, Subramanya R. and Roy, Amitabha and Zhao, Zheguang and Sundaram, Narayanan and Satish, Nadathur and Sankaran, Rajesh and Jackson, Jeff and Schwan, Karsten},
+title = {Data Tiering in Heterogeneous Memory Systems},
+year = {2016},
+booktitle = {Proceedings of the European Conference on Computer Systems (EuroSys'16)},
+}
+
+%booktitle = {Proceedings of the 12th USENIX Conference on Operating Systems Design and Implementation (OSDI'16)},
+@inproceedings{tensorflow_osdi_16,
+author = {Abadi, Mart\'{\i}n and Barham, Paul and Chen, Jianmin and Chen, Zhifeng and Davis, Andy and Dean, Jeffrey and Devin, Matthieu and Ghemawat, Sanjay and Irving, Geoffrey and Isard, Michael and Kudlur, Manjunath and Levenberg, Josh and Monga, Rajat and Moore, Sherry and Murray, Derek G. and Steiner, Benoit and Tucker, Paul and Vasudevan, Vijay and Warden, Pete and Wicke, Martin and Yu, Yuan and Zheng, Xiaoqiang},
+title = {TensorFlow: A System for Large-Scale Machine Learning},
+year = {2016},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI'16)},
+}
+
+%booktitle = {Proceedings of the 6th Conference on Symposium on Operating Systems Design and Implementation (OSDI'04)},
+@inproceedings{mapreduce_osdi_04,
+author = {Dean, Jeffrey and Ghemawat, Sanjay},
+title = {MapReduce: Simplified Data Processing on Large Clusters},
+year = {2004},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI'04)},
+}
+
+@inproceedings {hodor_atc_19,
+author = {Mohammad Hedayati and Spyridoula Gravani and Ethan Johnson and John Criswell and Michael L. Scott and Kai Shen and Mike Marty},
+title = {Hodor: Intra-Process Isolation for High-Throughput Data Plane Libraries},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2019},
+}
+
+%booktitle = {Proceedings of the 26th International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'21)},
+@inproceedings{cubicleos_asplos_21,
+author = {Sartakov, Vasily A. and Vilanova, Llu\'{\i}s and Pietzuch, Peter},
+title = {CubicleOS: A Library OS with Software Componentisation for Practical Isolation},
+year = {2021},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'21)},
+}
+
+@article{tpp_arxiv,
+author    = {Hasan Al Maruf and Hao Wang and Abhishek Dhanotia and Johannes Weiner and Niket Agarwal and Pallab Bhattacharya and Chris Petersen and Mosharaf Chowdhury and Shobhit O. Kanaujia and Prakash Chauhan},
+title     = {{TPP:} Transparent Page Placement for CXL-Enabled Tiered Memory},
+journal   = {CoRR},
+volume    = {abs/2206.02878},
+year      = {2022},
+doi       = {10.48550/arXiv.2206.02878},
+eprinttype = {arXiv},
+eprint    = {2206.02878},
+timestamp = {Tue, 14 Jun 2022 16:41:43 +0200},
+}
+
+@inproceedings{tpp_asplos_23,
+author = {Hasan Al Maruf and Hao Wang and Abhishek Dhanotia and Johannes Weiner and Niket Agarwal and Pallab Bhattacharya and Chris Petersen and Mosharaf Chowdhury and Shobhit O. Kanaujia and Prakash Chauhan},
+title = {{TPP:} Transparent Page Placement for CXL-Enabled Tiered Memory},
+year = {2023},
+booktitle = {Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS'23)},
+}
+
+@Misc{pmdk,
+author = {Intel},
+title = {Persistent Memory Development Kit},
+url = {https://pmem.io/pmdk},
+}
+
+%booktitle = {Proceedings of the 27th ACM Symposium on Operating Systems Principles (SOSP'17)},
+@inproceedings{strata_sosp_17,
+author = {Kwon, Youngjin and Fingler, Henrique and Hunt, Tyler and Peter, Simon and Witchel, Emmett and Anderson, Thomas},
+title = { Strata: A cross media file system},
+year = {2017},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP'17)},
+}
+
+@inproceedings{hpc_hpdc_15,
+author = {Luu, Huong and Winslett, Marianne and Gropp, William and Ross, Robert and Carns, Philip and Harms, Kevin and Mr Prabhat and Byna, Suren and Yao, Yushu },
+title = {A Multiplatform Study of {I/O} Behavior on Petascale Supercomputers},
+year = {2015},
+booktitle = {Proceedings of the International Symposium on High-Performance Parallel and Distributed Computing (HPDC'15)},
+}
+
+@Misc{ext4-dax,
+author = {Johnathan Corbet},
+title = {EXT4-DAX},
+url = {https://lwn.net/Articles/717953},
+}
+
+%booktitle = {Proceedings of the Eleventh European Conference on Computer Systems (EuroSys'14)},
+@inproceedings{pmfs_eurosys_14,
+author = {Dulloor, Subramanya R. and Kumar, Sanjay and Keshavamurthy, Anil and Lantz, Philip and Reddy, Dheeraj and Sankaran, Rajesh and Jackson, Jeff},
+title = {System Software for Persistent Memory},
+year = {2014},
+booktitle = {Proceedings of the Eleventh European Conference on Computer Systems (EuroSys'14)},
+}
+
+@inproceedings{hinfs_eurosys_16,
+author = {Ou, Jiaxin and Shu, Jiwu and Lu, Youyou},
+title = {A High Performance File System for Non-Volatile Main Memory},
+year = {2016},
+booktitle = {Proceedings of the Eleventh European Conference on Computer Systems (EuroSys'16)},
+}
+
+@inproceedings{subzero_apsys_16,
+author = {Kim, Juno and Soh, Yun Joon and Izraelevitz, Joseph and Zhao, Jishen and Swanson, Steven},
+title = {SubZero: Zero-copy IO for Persistent Main Memory File Systems},
+year = {2020},
+booktitle = {Proceedings of Asia-Pacific Workshop on Systems (APSys'20)},
+}
+
+%booktitle = {Proceedings of the Fourteenth ACM Symposium on Operating Systems Principles (SOSP'93)},
+@inproceedings{fbuf_sosp_93,
+author = {Druschel, Peter and Peterson, Larry L.},
+title = {Fbufs: A High-Bandwidth Cross-Domain Transfer Facility},
+year = {1993},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP'93)},
+}
+
+%booktitle = {Proceedings of the Third Symposium on Operating Systems Design and Implementation (OSDI'99)},
+@inproceedings{iolite_osdi_99,
+author = {Pai, Vivek S. and Druschel, Peter and Zwaenepoel, Willy},
+title = {IO-Lite: A Unified {I/O} Buffering and Caching System},
+year = {1999},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI'99)},
+}
+
+%booktitle = {Proceedings of the 10th USENIX Conference on Operating Systems Design and Implementation (OSDI'12)},
+@inproceedings{megapipe_osdi_12,
+author = {Han, Sangjin and Marshall, Scott and Chun, Byung-Gon and Ratnasamy, Sylvia},
+title = {MegaPipe: A New Programming Interface for Scalable Network {I/O}},
+year = {2012},
+booktitle = {Proceedings of the USENIX Conference on Operating Systems Design and Implementation (OSDI'12)},
+}
+
+@inproceedings{cbuf_ismm_16,
+author = {Ren, Yuxin and Parmer, Gabriel and Georgiev, Teo and Bloom, Gedare},
+title = {CBufs: Efficient, System-Wide Memory Management and Sharing},
+year = {2016},
+booktitle = {Proceedings of the ACM SIGPLAN International Symposium on Memory Management (ISMM'16)},
+}
+
+@misc{cxl,
+author = {CXL Consortium},
+title = {Compute Express Link Specification Revision 3.0},
+url = {https://www.computeexpresslink.org/download-the-specification},
+}
+
+@misc{genz,
+author = {Gen-Z Consortium},
+title = {Gen-Z Final Specifications},
+url = {https://genzconsortium.org/specifications/},
+}
+
+%booktitle = {20th USENIX Conference on File and Storage Technologies (FAST 22)},
+@inproceedings{htmfs_fast_22,
+author = {Jifei Yi and Mingkai Dong and Fangnuo Wu and Haibo Chen},
+title = {{HTMFS}: Strong Consistency Comes for Free with Hardware Transactional Memory in Persistent Memory File Systems},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'22)},
+year = {2022},
+}
+
+%booktitle = {21st USENIX Conference on File and Storage Technologies (FAST 23)},
+@inproceedings{spfs_fast_23,
+author = {Hobin Woo and Daegyu Han and Seungjoon Ha and Sam H. Noh and Beomseok Nam},
+title = {On Stacking a Persistent Memory File System on Legracy File Systems},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'23)},
+year = {2023},
+}
+
+@inproceedings{cxlssd_hots_22,
+author = {Myoungsoo Jung},
+title = {Hello bytes, bye blocks: PCIe storage meets compute express link for memory expansion (CXL-SSD)},
+booktitle = {Proceedings of Conference on Hot Topics in Storage and File Systems (HotStorage'22)},
+year = {2022},
+}
+
+@article{filebench,
+author       = {Vasily Tarasov and Erez Zadok and Spencer Shepler},
+title        = {Filebench: {A} Flexible Framework for File System Benchmarking},
+journal      = {login Usenix Mag.},
+volume       = {41},
+number       = {1},
+year         = {2016},
+}
+
+@misc{bigsort,
+author = {Lawrence Livermore National Laboratory},
+title = {BigSort},
+url = {https://gitlab.com/arm-hpc/benchmarks/coral-2/BigSort},
+}
+
+@inproceedings{pmeva1,
+author = {Jian, Yang and Juno, Kim and Morteexe, Hoseinzadeh and Joseph, Izraelevitz and Steve, Swanson.},
+title = {On Stacking a Persistent Memory File System on Legacy File Systems},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'23)},
+year = {2020},
+}
+
+%Izraelevitz, J., Yang, J., Zhang, L., Kim, J., Liu, X., Memaripour, A., ... & Swanson, S. (2019). Basic performance measurements of the intel optane DC persistent memory module. arXiv preprint arXiv:1903.05714.
+
+@article{pmeva2,
+author    = {Joseph Izraelevitz and Jian Yang and Lu Zhang and Juno Kim and Xiao Liu and Amirsaman Memaripour and Yun Joon Soh and Zixuan Wang and Yi Xu and Subramanya R. Dulloor and Jishen Zhao and Steven Swanson},
+title     = {Basic Performance Measurements of the Intel Optane DC Persistent Memory Module},
+journal   = {CoRR},
+year      = {2019},
+doi       = {arXiv:1903.05714},
+eprinttype = {arXiv},
+}
+
+@inproceedings{zig_fast_20,
+author = {Shengan Zheng and Morteza Hoseinzadeh and Steven Swanson},
+title = {Ziggurat: A Tiered File System for Non-Volatile Main Memories and Disks},
+booktitle = {Proceedings of USENIX Conference on File and Storage Technologies (FAST'20)},
+year = {2020},
+}
+
+@article{tpfs_tos_23,
+author = {Shengan Zheng and Morteza Hoseinzadeh and Steven Swanson and Linpeng Huang},
+title = {TPFS: A High-Performance Tiered File System for Persistent Memories and Disks},
+year = {2023},
+journal = {ACM Transactions on Storage},
+}
+
+@inproceedings{cxlssd2_hots_23,
+author = {Miryeong Kwon and Sangwon Lee and Myoungsoo Jung},
+title = {Cache in Hand: Expander-Driven CXL Prefetcher for Next Generation CXL-SSD)},
+booktitle = {Proceedings of Conference on Hot Topics in Storage and File Systems (HotStorage'23)},
+year = {2023},
+}
+@inproceedings {edgeos_atc_20,
+author = {Yuxin Ren and Guyue Liu and Vlad Nitu and Wenyuan Shao and Riley Kennedy and Gabriel Parmer and Timothy Wood and Alain Tchana},
+title = {{Fine-Grained} Isolation for Scalable, Dynamic, Multi-tenant Edge Clouds},
+booktitle = {USENIX Annual Technical Conference (ATC)},
+year = {2020},
+}
+
+@inproceedings{flac,
+author    = {Yubo Liu and Yuxin Ren and Mingrui Liu and Hongbo Li and Hanjun Guo and Xie Miao and Xinwei Hu and Haibo Chen},
+title     = {Optimizing File Systems on Heterogeneous Memory by Integrating {DRAM} Cache with Virtual Memory Management},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year      = {2024},
+}
+
+@article{hasfs_cluster_20,
+author = {Yubo Liu and Hongbo Li and Yutong Lu and Zhiguang Chen and Nong Xiao and Ming Zhao},
+title = {{HasFS}: optimizing file system consistency mechanism on NVM-based hybrid storage architecture},
+year = {2020},
+volume = {23},
+pages = {2510-2515},
+journal = {Cluster Computing},
+}
+
+
+@article{lustre,
+author    = {Peter Braam},
+title     = {The {Lustre} Storage Architecture},
+  author={Braam, Peter},
+  journal={arXiv preprint arXiv:1903.01955},
+  year={2019}
+}
+
+
+
+@misc{beegfs,
+author= "Frank Herold and Sven Breuner",
+howpublished = {\url{https://www.beegfs.io/docs/whitepapers/Introduction_to_BeeGFS_by_ThinkParQ.pdf}},
+title = {{An introduction to BeeGFS}},
+year =  "2018",
+month =  Jun,
+lastaccessed = "July 22, 2025",
+}
+
+@inproceedings{flacos,
+author = {Yuxin Ren and Mingrui Liu and Hongbo Li and Chang Liao and Xiaojia Huang and Jianhua Zhang and Hanjun Guo and Yubo Liu and Ning Jia},
+title = {Towards Rack-as-a-Computer in Memory Interconnect Era with Coordinated Operating System Sharing},
+year = {2025},
+booktitle = {Proceedings of the Conference on Hot Topics in Storage and File Systems (HotStorage)},
+}
+
+@inproceedings{vllm,
+author={Woosuk Kwon and Zhuohan Li and Siyuan Zhuang and Ying Sheng and Lianmin Zheng and Cody Hao Yu and Joseph E. Gonzalez and Hao Zhang and Ion Stoica},
+title = {Efficient memory management for large language model serving with {PagedAttention}},
+year = {2023},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+}
+
+
+@inproceedings{sglang,
+author={Lianmin Zheng and Liangsheng Yin and Zhiqiang Xie and Chuyue Sun and Jeff Huang and Cody Hao Yu and Shiyi Cao and Christos Kozyrakis and Ion Stoica and Joseph E. Gonzalez and Clark Barrett and Ying Sheng},
+title = {{SGLang}: Efficient Execution of Structured Language Model Programs},
+year = {2024},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+}

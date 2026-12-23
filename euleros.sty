@@ -1,0 +1,62 @@
+\usepackage{epsfig,graphics}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{alltt}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{lipsum}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{paralist}
+\usepackage{boxedminipage}
+\usepackage[ruled,noline,linesnumbered]{algorithm2e}
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage{xspace}
+\usepackage{colortbl}
+
+\definecolor{dgray}{gray}{0.2}
+\lstdefinestyle{eulerc}{language=C,keywordstyle=\bfseries\color{blue},commentstyle=\color{magenta},stringstyle=\color{green},basicstyle=\color{black}\scriptsize,frame=single,mathescape}
+
+
+
+%% IEEE conflicts with \labelindent
+\let\labelindent\relax
+\usepackage{enumitem}
+
+\setlist{topsep=1pt,itemsep=0pt,parsep=1pt,itemindent=0pt,leftmargin=0.13in}
+
+\def\gindent{\phantom{X}}
+\def\eg{\textit{e.g.}}
+\def\ie{\textit{i.e.}}
+
+%\newcommand{\hl}[1]{{\color{orange} #1}}
+
+\newcommand{\head}[1]{\noindent{\bf #1}}
+\newcommand{\minihead}[1]{\vspace{0.1em}\noindent{\bf #1}}
+\newcommand{\lsthead}[1]{{\em #1}}
+\usepackage{color}
+
+\newcommand{\note}[1]{{\color{red} #1}}
+
+\usepackage{mathtools}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\newcommand*\cir[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=2pt] (char) {\footnotesize #1};}}
+
+\graphicspath{{./figures/},{./graphs/}}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=1.5pt] (char) {\footnotesize #1};}}
+
+\newcommand*\smallcircled[1]{\tikz[baseline=(char.base)]{
+    \node[shape=circle,fill={rgb:black,0;white,3},draw,inner
+    sep=0.2pt] (char) {\footnotesize #1};}}
+
+\def\name{\textsf{FLAC}}
+\def\fsname{\textsf{FlacFS}}
+
+%\newcommand{\revi}[1]{{\color{red} #1}}
+\newcommand{\revi}[1]{#1}
+%\newcommand{\revii}[1]{{\color{red} #1}}
+\newcommand{\revii}[1]{#1}

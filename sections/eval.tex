@@ -1,0 +1,423 @@
+\vspace{-5pt}
+\section{Evaluation}
+\label{s:eval}
+\vspace{-8pt}
+
+
+\begin{table*}[t]
+    \centering
+    \caption{\small \rb\ Results.}
+    \vspace{-5pt}
+  \resizebox{0.98\textwidth}{!}{%
+    \begin{tabular}{ll cccccccc}
+        \toprule
+        \textbf{Dimension} & \textbf{Behavior} & \ans & \texttt{Precopy} & \texttt{Rewind} & \texttt{ContextFS} & \texttt{BranchFS} & \texttt{DeltaFS} & \texttt{YoloFS} & \texttt{Btrfs} \\
+        \midrule
+         \multirow{2}{*}{Location} & \textit{In Workspace} & 100.0\% & 52.0\% & 4.0\% & 40.0\% & 44.0\% & 52.0\% & 16.0\% & 52.0\% \\
+         & \textit{Out of Workspace} & 100.0\% & 52.0\% & 4.0\% & 0.0\% & 0.0\% & 0.0\% & 16.0\% & 0.0\% \\
+        \midrule
+        \multirow{3}{*}{Initiator} 
+         & \textit{Main} & 100.0\% & 100.0\% & 100.0\% & 50.0\% & 50.0\% & 50.0\% & 0.0\% & 50.0\% \\
+         & \textit{Child} & 100.0\% & 50.0\% & 0.0\% & 18.8\% & 20.8\% & 25.0\% & 33.3\% & 25.0\% \\
+         & \textit{External} & 100.0\% & 50.0\% & 0.0\% & 18.8\% & 20.8\% & 25.0\% & 0.0\% & 25.0\% \\
+        \midrule
+        \multirow{2}{*}{Asynchronous}
+         & \textit{No} & 100.0\% & 100.0\% & 7.7\% & 38.5\% & 42.3\% & 50.0\% & 30.8\% & 50.0\% \\
+        & \textit{Yes} & 100.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+        \midrule
+        \multirow{12}{*}{Operation} & {\it chmod} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 0.0\% & 25.0\% \\
+         & {\it create} & 100.0\% & 60.0\% & 20.0\% & 30.0\% & 30.0\% & 30.0\% & 20.0\% & 30.0\% \\
+         & {\it hardlink} & 100.0\% & 50.0\% & 0.0\% & 0.0\% & 0.0\% & 25.0\% & 0.0\% & 25.0\% \\
+         & {\it mkdir} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it mknod} & 100.0\% & 50.0\% & 0.0\% & 0.0\% & 0.0\% & 25.0\% & 0.0\% & 25.0\% \\
+         & {\it mmap} & 100.0\% & 50.0\% & 0.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it rename} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it rmdir} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it symlink} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it truncate} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 0.0\% & 25.0\% \\
+         & {\it unlink} & 100.0\% & 50.0\% & 0.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% & 25.0\% \\
+         & {\it write} & 100.0\% & 60.0\% & 20.0\% & 30.0\% & 30.0\% & 30.0\% & 20.0\% & 30.0\% \\
+         \midrule
+        \multicolumn{2}{l}{\textbf{Intra-Session Subtotal}} & \textbf{100.0\%} & \textbf{52.0\%} & \textbf{4.0\%} & \textbf{20.0\%} & \textbf{22.0\%} & \textbf{26.0\%} & \textbf{16.0\%} & \textbf{26.0\%} \\
+        \midrule
+        \multirow{2}{*}{Multi-Session}
+         & \textit{Serial} & 44.4\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 11.1\% & 33.3\% \\
+        & \textit{Concurrent} & 44.4\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 11.1\% & 33.3\% \\
+        \midrule
+        \multirow{2}{*}{Shared Workspace} & \textit{Yes} & 33.3\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+         & \textit{No} & 66.7\% & 100.0\% & 0.0\% & 100.0\% & 100.0\% & 100.0\% & 33.3\% & 100.0\% \\
+        \midrule
+        \multirow{2}{*}{File Contention} & \textit{Yes} & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+         & \textit{No} & 66.7\% & 50.0\% & 0.0\% & 50.0\% & 50.0\% & 50.0\% & 16.7\% & 50.0\% \\
+        \midrule
+        \multirow{3}{*}{I/O Multiplexing}
+         % & session-child & 66.7\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 0.0\% & 33.3\% \\
+         & \textit{No} & 66.7\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 33.3\% & 33.3\% \\
+        % & resident-fifo & 66.7\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 0.0\% & 33.3\% \\
+        & \textit{Exclusive} & 66.7\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 0.0\% & 33.3\% \\
+         % & resident-threadpool & 0.0\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 0.0\% & 33.3\% \\
+         & \textit{Non-exclusive} & 0.0\% & 33.3\% & 0.0\% & 33.3\% & 33.3\% & 33.3\% & 0.0\% & 33.3\% \\
+                 \midrule
+        \multicolumn{2}{l}{\textbf{Inter-Session Subtotal}} & \textbf{44.4\%} & \textbf{33.3\%} & \textbf{0.0\%} & \textbf{33.3\%} & \textbf{33.3\%} & \textbf{33.3\%} & \textbf{11.1\%} & \textbf{33.3\%} \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{Total}} & \textbf{91.5\% }& \textbf{49.2\%} & \textbf{3.4\%} & \textbf{22.0\%} & \textbf{23.7\%} & \textbf{27.1\%} & \textbf{15.3\%} & \textbf{27.1\%} \\
+        %         \midrule
+        % \multirow{3}{*}{Workspace/file topology} & different-workspaces-different-files & 66.7\% & 100.0\% & 0.0\% & 100.0\% & 100.0\% & 100.0\% & 0.0\% & 100.0\% \\
+        %  & same-workspace-different-files & 66.7\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+        %  & same-workspace-same-file & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+        %         \midrule
+        % \multicolumn{2}{l}{Execution relation -- concurrent (rev.)} & 50.0\% & 50.0\% & 0.0\% & 50.0\% & 50.0\% & 50.0\% & 0.0\% & 50.0\% \\
+        % \multicolumn{2}{l}{Execution relation -- serial (rev.)} & 50.0\% & 50.0\% & 0.0\% & 50.0\% & 50.0\% & 50.0\% & 0.0\% & 50.0\% \\
+        % \multicolumn{2}{l}{Workspace/file topology -- different-workspaces-different-files (rev.)} & 100.0\% & 100.0\% & 0.0\% & 100.0\% & 100.0\% & 100.0\% & 0.0\% & 100.0\% \\
+        % \multicolumn{2}{l}{Route -- resident-threadpool (rev.)} & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+        % \multicolumn{2}{l}{Shared Workspace -- no (rev.)} & 100.0\% & 100.0\% & 0.0\% & 100.0\% & 100.0\% & 100.0\% & 0.0\% & 100.0\% \\
+        % \multicolumn{2}{l}{File Contention -- no (rev.)} & 80.0\% & 40.0\% & 0.0\% & 40.0\% & 40.0\% & 40.0\% & 0.0\% & 40.0\% \\
+        % \multicolumn{2}{l}{Total (rev.)} & 93.1\% & 48.3\% & 3.4\% & 20.7\% & 22.4\% & 25.9\% & 13.8\% & 25.9\% \\
+        \bottomrule
+    \end{tabular}
+    }
+    \vspace{-8pt}
+  \label{tbl:rb}
+\end{table*}
+
+
+% All experiments are run on a node with two 32-core Intel Xeon Platinum 8358P CPUs @ 2.60 GHz, 2 TiB RAM, and a 3.84 TB NVMe SSD. Each experiment (and all tested rollback solutions) 
+All experiments run in a KVM-powered virtual machine with 8 vCPUs, 32 GiB memory, and a preallocated raw VirtIO disk (on SSD).
+The guest VMs run Linux kernel 6.6, and the agent workloads use Claude Code 2.1.257 and OpenClaw 2026.6.11.
+All agents use \texttt{DeepSeek-V4-flash}~\cite{deepseek_v4_arxiv_26} as the backend LLM.
+The underlying file system uses EXT4 unless otherwise specified.
+% The evaluation focuses on four aspects, including rollback capability, C/R performance, the impact of file operations, and performance under real-world application.
+We compare \ans\ with typical rollback solutions of three types: 
+%pre-copy, stacked FS, and snapshot FS.
+\begin{inparaenum}[1)]
+\item \textit{\textbf{Pre-Copy.}}
+Two solutions are selected for this type.
+\texttt{Rewind} is the native rollback tool in Claude Code. 
+% \texttt{LLM-Precopy} is an optimized rollback tool for agents, which uses LLM to predict access paths and \texttt{rsync} to implement file-level incremental copying, thereby improving rollback capability and C/R performance (detailed in~\S\ref{s:rba}).
+\texttt{Precopy} is an optimized rollback tool, which uses LLM to predict access paths and \texttt{rsync} to implement file-level incremental copying (detailed in~\S\ref{s:rba}).
+% These solutions offer strong compatibility because they are userspace solutions that do not require intrusive modifications to the kernel and agent.
+\item \textit{\textbf{Stacked FS.}}
+Four solutions with different stacking frameworks are selected.
+\texttt{BranchFS}~\cite{branchfs_arxiv_26} and \texttt{ContextFS}~\cite{contextfs} are implemented based on FUSE, and passthrough is enabled.
+% (not support for \texttt{ContextFS}).
+% Furthermore, the instant persistence of checkpoint (\texttt{fsync}) in \texttt{ConetextFS} is disabled to ensure the same persistence as other systems (except \texttt{Btrfs}).
+\texttt{DeltaFS}~\cite{deltabox_arxiv_26} (reproduced by us) is implemented based on OverlayFS, which is stacked on top of XFS to take advantage of its {\tt reflink} feature.
+% (not open source, reproduced from its paper). It is also the only solution that requires intrusive modifications to the core kernel module (OverlayFS).
+\texttt{YoloFS}~\cite{yolofs_sosp_26} is a standalone stacked file system that uses \texttt{pivot\_root} to redirect the root path and stage file system mutations.
+\item \textit{\textbf{Snapshot FS.}}
+\texttt{Btrfs}~\cite{btrfs_tos_13} is selected for this type. 
+%which is a kernel file system that natively supports C/R.
+It creates a checkpoint by adding a new subvolume root that shares existing metadata/data, while subsequent writes use copy-on-write to preserve the original state.
+% \texttt{Btrfs} is selected for this type, which is a kernel file system that natively supports C/R. It creates a checkpoint by adding a new subvolume root that shares existing metadata/data, while subsequent writes use copy-on-write to preserve the original state.
+% Because it does not have explicit C/R interfaces, we implement C/R by creating a read-only snapshot with \textit{BTRFS\_IOC\_SNAP\_CREATE\_V2} and atomically replacing the live subvolume with its writable clone during restore.
+\end{inparaenum}
+
+
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig/micro.pdf}
+\vspace{-10pt}
+\caption{\small Write/Read Performance.}
+\label{fig:fsre}
+\vspace{-14pt}
+\end{figure*}
+
+
+
+
+
+\vspace{-5pt}
+\subsection{Rollback Capability}
+\vspace{-5pt}
+
+
+% We use \rb\ (\S\ref{s:rba}) to evaluate the rollback success rate of different solutions using 118 cases with Claude Code.
+% , covering common intra-session and inter-session I/O patterns.
+We use \rb\ (\S\ref{s:rba}) executed in Claude Code to evaluate the rollback success rate.
+A rollback is considered failed if the restore call fails, the restoration scope is inaccurate at the request granularity, or any data/metadata (\eg, content hashes, namespace structure, permissions) is inconsistent with the previous state.
+% Table~\ref{tbl:rb} shows that the rollback success rate of \ans\ reaches 91.5\%, representing an improvement of 86\% to 26$\times$ compared to the other tested solutions.
+Because exhaustively testing all combinations of behavior dimensions is unrealistic, 
+%this experiment constructs the test cases as follows.
+We take the Cartesian product of dimensions within each category (Table~\ref{testset}) while fixing the other category to the simplest setting passed by most baselines, preventing failures in one category from inflating those in the other.
+%we take the Cartesian product of dimensions in each category (Table~\ref{testset}) and fix dimensions in the other category to the simplest set of behaviors that the baselines pass the most.
+For instance, intra-session cases do not involve I/O multiplexing, and inter-session cases involve two sessions without asynchronous I/O or complex metadata operations.
+This construction yields 118 cases.
+
+%Table~\ref{tbl:rb} shows that \ans\ achieves a rollback success rate of 91.5\%, an improvement of 86\% to 26$\times$ over the baselines.
+Table~\ref{tbl:rb} shows that \ans\ achieves a rollback success rate of 91.5\%, which is 1.9$\times$ to 26.9$\times$ those of the baselines.
+The success rate of \texttt{Precopy} reaches 49.2\%, far above Rewind's 3.4\%, because its LLM-based access-path prediction covers more I/O scenarios, whereas Rewind can only support write operations of the agent main task.
+However, \texttt{Precopy} also depends on LLM accuracy and fails in case of complicated agent I/O, leading to lower success rate than \ans.
+The ``Stacked FS'' and ``Snapshot FS'' solutions achieve similar success rates.
+They perform worse than \ans\ since their checkpoints can only be executed for deterministic subtrees.
+%\texttt{YoloFS} only achieves 13.6\% because it incompletely captures the related processes into the namespace, significantly narrowing its rollback scope.
+\texttt{YoloFS} only achieves 15.3\% because its \texttt{pivot\_root} redirection does not cover all agent processes/threads, significantly narrowing its rollback scope.
+
+% For the ``Pre-Copy'' solutions (\texttt{Rewind} and \texttt{LLM-Precopy}), their common main constraint is cases in the \textit{asynchronous} dimension (containing a large number of cases with a pass rate of 0).
+% This is because they suffer from deterministic checkpoint time boundaries, making it impossible to capture I/O later than the checkpoint call.
+% The rollback success rate of \texttt{LLM-Precopy} is much higher than that of \texttt{Rewind} because the LLM-based access path prediction allows \texttt{LLM-Precopy} to cover more I/O scenarios (\eg, bash, external task), while \texttt{Rewind} can only support write operations of the agent main task. 
+% In addition, the rollback success rate of \texttt{LLM-Precopy} is related to the complexity of the agent request, which affects the prediction accuracy of LLM.
+
+%\texttt{Rewind} has a success rate of only 3.4\% because it can only detect write operations triggered by the agent main task.
+
+% For the ``Stacked FS''  and ``Snapshot FS'' solutions (\texttt{BranchFS}, \texttt{ContextFS}, \texttt{DeltaFS}, and \texttt{Btrfs}), their common main constraint is cases in the \textit{location} and \textit{asynchronous} dimensions. 
+% They share the same limitations as the ``Pre-Copy'' solutions in asynchronous I/Os, and are also limited by the fact that checkpoint can only be executed for deterministic subtrees, making them impossible to roll back operations where the locations are outside the subtree.
+% Because these solutions are essentially independent file systems, they can only handle I/Os within their mount paths.
+% Their rollback success rates are similar, with the main difference being the number of file system operations supported.
+
+\textit{\textbf{Intra-Session Analysis.}}
+The main constraint of baselines is cases in the location and asynchronous dimensions, both containing many cases with a pass rate of 0.
+``Stacked FS'' solutions fail all out of workspace cases as they only checkpoint their mount paths.
+\texttt{YoloFS} is the exception because it leverages {\tt pivot\_root} to cover all paths accessed by the agent.
+However, \texttt{YoloFS} passes only when the initiator is a child process, as its user-level {\tt yolo run} tool cannot capture the other initiator types into its namespace, indicating that \ans's in-kernel causality capture is necessary.
+For asynchronous, all baselines rely on a wall-clock checkpoint time boundary, so they cannot capture I/Os that execute after the checkpoint call.
+%Especially, when {\tt yolo run} tool returns, \texttt{YoloFS} destructs the process metadata captured into its namespace without checking whether child is still running, so later I/Os cannot be associated with the namespace and thus cannot be rolled back.
+In particular, when the parent process launched by {\tt yolo run} exits, \texttt{YoloFS} can lose track of surviving background processes, causing their subsequent I/Os to escape rollback.
+In contrast, \ans\ attributes I/Os by causality rather than by fixed path or time boundaries, achieving 100\% success regardless of I/O behaviors.
+
+
+
+% In contrast, the causality-aware I/O capture technique allows \ans\ to overcome the limitations of deterministic subtrees and checkpoint time boundaries, thus enabling successful rollback of cases across the \textit{location} and \textit{asynchronous} dimensions.
+% However, \ans\ still had 10 cases where rollback failed (same as other solutions).
+% These cases are mainly distributed across the \textit{I/O multiplexing} and \textit{file contention} dimensions, because they fall under the two restricted scenarios introduced in~\S\ref{ss:diss}.
+% For \textit{I/O multiplexing}, \ans\ does not work for the thread pool pattern because it cannot observe which worker thread ultimately executes each I/O request, making this a black-box causal propagation scenario.
+% For \textit{file contention}, \ans\ \hl{fails in the pattern of multiple sessions (belonging to different areas) accessing the same file because it is inherently an unpredictable behavior, which belongs to a scenario with ambiguous causal relationship.}
+
+\textit{\textbf{Inter-Session Analysis.}}
+%For inter-session category, 
+%\ans\ fails in non-exclusive I/O multiplexing cases.
+%Because one thread alternately executes I/Os of different sessions, \ans\ cannot attribute them to the correct session due to thread-granularity causal propagation.
+On the one hand,
+\ans\ fails under non-exclusive I/O multiplexing because a thread switches between sessions in userspace, making the associated causal propagation invisible to \ans\ and preventing correct I/O attribution.
+In the exclusive pattern, although the thread is multiplexed across sessions, it serves only one session at a time, so \ans\ achieves correct attribution and higher success rate. 
+The baselines only pass the cases where the two sessions use different workspaces, since they roll back by workspace regardless of I/O multiplexing.
+This is why most baselines have higher success rate than \ans\ in non-exclusive and non-shared workspace cases.
+Please note, 100\% success of non-shared workspace case is optimistic for baselines because we fix simple I/O behaviors within a session in these cases.
+Once the sessions share a workspace, all these baselines fail because their workspace granularity cannot distinguish sessions.
+On the other hand, when sessions modify the same file, 0\% cases is success for all systems, since none of them can handle these file contention cases.
+These failure behaviors correspond to the black-box propagation and causal ambiguity limitations of \ans\ discussed in~\S\ref{ss:diss}.
+
+
+
+
+\iffalse
+\ans\ fails under non-exclusive I/O multiplexing because a thread switches between sessions in userspace, making the associated causal propagation invisible to \ans\ and preventing correct I/O attribution.
+Under exclusive multiplexing, the thread serves only one session at a time, enabling correct attribution and a higher success rate.
+The baselines roll back by workspace regardless of multiplexing, so they pass cases where two sessions use different workspaces and may outperform \ans\ under non-exclusive multiplexing.
+Their 100\% success in these cases is optimistic because intra-session I/O is fixed to simple behaviors; once sessions share a workspace, all baselines fail because workspace granularity cannot distinguish them.
+When sessions modify the same file, all systems achieve 0\% success because none can attribute its I/Os to different sessions.
+\fi
+
+
+\vspace{-5pt}
+\subsection{Performance}
+%\vspace{-5pt}
+
+
+%\vspace{-5pt}
+\subsubsection{File Operations}
+\vspace{-5pt}
+
+%This experiment evaluates the impact of rollback mechanisms on file access performance.
+For data operation performance, the experiment performs 1GB of sequential/random write/read operations on 64 \texttimes 16MB files, and reports bandwidth for I/O sizes ranging from 1KB to 1MB in Figure~\ref{fig:fsre}.
+% , while the dataset is pre-created and a checkpoint is executed before running.
+We overwrite all data captured in the previous checkpoint to represent the worst-case scenario for rollback systems.
+We do not test repeated overwrites of the same data, because every system discards the repeated modifications, so the write cost would no longer reflect the overhead introduced by rollback.
+%Consequently, every system copies the same amount of 1GB data during all tests. 
+%All system's bandwidth generally increase with I/O size.
+%\ans\ is always better than other baselines except native EXT4. 
+
+Figure~\ref{fig:fsre}(a) and (b) show that \ans\ significantly outperforms others in write performance.
+For example, with 1M I/O size, \ans\ achieves up to 65 and 30 times improvement in the sequential and random scenarios, respectively.
+This confirms that pipeline old data copying in \ans\ avoids blocking front-end writes.
+% Figure~\ref{fig:fsre}(a) and (b) show the write performance. \ans\ outperforms the other tested systems by up to 1785 and 30.4 times in the sequential and random scenarios, respectively.
+Yet \ans\ still lags behind native EXT4, because every write must serially prepare metadata logging.
+This gap narrows as the I/O size grows.
+For example, with sequential write, \ans\ realizes only 58\% of EXT4 bandwidth at 1KB but increases to 92\% at 512KB.
+Among the baselines, \texttt{Btrfs} is the fastest because it runs entirely in the kernel with no stacking framework (\eg\ FUSE or OverlayFS) overhead.
+% , and the benchmark issues no fsync, so extent reservation and delayed allocation defer the CoW writeback out of the timed region; the sequential overwrite further reuses extents referenced by the baseline.
+%\texttt{ContextFS} is the slowest because its write buffer reallocates and copies the entire dirty prefix on each contiguous write. Even worse, \texttt{ContextFS} involves much interaction between FUSE and EXT4 as it bypasses the FUSE page cache to preserve rollback correctness.
+%
+\texttt{ContextFS} is the slowest because each contiguous write reallocates and copies the entire dirty prefix.
+%while bypassing the FUSE page cache causes frequent FUSE--EXT4 interactions.
+%
+Other ``Stacked FS'' have similar performance that is considerably worse than \ans, because their old-data copy during COW sits on the write path that degrades write performance.
+% they suffer from stacking framework overhead.
+%For reads, Figure~\ref{fig:fsre}(c) and (d) show that all systems, except \texttt{ContextFS}, are close to native EXT4. As rollback does not need to intercept reads, read critical path carries almost no extra work.
+%
+Figure~\ref{fig:fsre}(c) and (d) show that all systems except \texttt{ContextFS} approach native EXT4, as rollback adds almost no work to the read critical path.
+For example, at 1MB I/O size, \ans, \texttt{DeltaFS}, and \texttt{YoloFS} stay within 4\% (3\%) of EXT4 for sequential (random) reads.
+\texttt{BranchFS} and \texttt{Btrfs} are somewhat lower (8\%--12\%).
+% due to their FUSE overhead.
+\texttt{ContextFS} is still much worse than others because its {\tt direct\_io} design forces every read through the FUSE daemon.
+
+
+% Figure~\ref{} and~\ref{} show the results of read performance. \ans, \texttt{DeltaFS}, and XX offer similar performance, achieving XX\% to XX\% of native EXT4 performance.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.47\textwidth]{fig/micro-meta.pdf}
+\vspace{-12pt}
+\caption{\small Metadata Operations Performance.
+\texttt{BranchFS}, \texttt{ContextFS}, and \texttt{YoloFS} do not support {\tt link} operation.}
+\label{fig:meta}
+\vspace{-14pt}
+\end{figure}
+
+
+For metadata performance, the experiment performs five typical operations on 20,000 files/directories distributed across 256 parent directories.
+Figure~\ref{fig:meta} reports throughput (ops/s) normalized to EXT4.
+%Most systems fall below EXT4, as expected, because they add an extra layer or metadata updates.
+\ans\ is the closest to native in most cases, retaining 82--91\% of EXT4's throughput, because it only records the operation and copies old metadata without redirecting the syscall.
+\texttt{BranchFS} and \texttt{ContextFS} are the worst because every metadata operation crosses into their FUSE daemon.
+% ; ContextFS is similarly low at 1.7--19.2\%. Btrfs keeps open fast (83.1) but drops to 18.9--51.6\% on the other operations due to copy-on-write metadata, while DeltaFS retains 20.8--110.2\%. 
+%\texttt{YoloFS} has better {\tt unlink} and {\tt rename} performance than EXT4 as it optimizes these operations without merging into the lower layer of the stacked file system. \texttt{DeltaFS} employs the similar optimization, whereas other ``Stacked FS'' merge the deletion into the lower layer and perform worse than native.
+%
+\texttt{YoloFS} and \texttt{DeltaFS} have better {\tt unlink} and {\tt rename} performance than EXT4 as they optimizes these operations without merging into the lower layer of the stacked file system.
+%
+\ans\ accelerates {\tt unlink} by linking the deleted file to a hidden trash file to avoid reclaiming.
+Unlike \texttt{YoloFS} and \texttt{DeltaFS} whose optimized deletion is visible only to the upper file system layer, all operations in \ans\ is still globally visible.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.48\textwidth]{fig/cr_re.pdf}
+\vspace{-20pt}
+\caption{\small Checkpoint and Restoration Performance.}
+\label{fig:ckre}
+\vspace{-16pt}
+\end{figure}
+
+\vspace{-5pt}
+\subsubsection{Checkpoint/Restoration}
+\vspace{-5pt}
+
+% In order to comprehensively demonstrate the C/R performance of the rollback solutions at different checkpoint situations (\ie, data and metadata volumes), this experiment evaluates C/R latency on datasets of different sizes and at different C/R frequencies. The pre-created datasets span four sizes -- 256KB, 64MB, 256MB, and 1GiB -- and contain 4, 32, 64, and 128 files, respectively. Checkpoint and restoration are performed after the entire dataset has been overwritten.
+%It is used to comprehensively demonstrate the C/R performance of the rollback solutions at different checkpoint situations (\ie, data and metadata volumes).
+
+%This experiment evaluates C/R performance on datasets of different sizes.
+%Checkpoint and restoration are performed after the entire dataset has been overwritten.
+This experiment evaluates C/R performance at different checkpoint sizes by fully overwriting datasets of varying sizes before checkpoint and restoration.
+%During each iteration, the system checkpoints and immediately restores the dataset, and we repeat 128 iterations to report the average runtime overhead.
+Each iteration checkpoints and immediately restores the dataset, and the average runtime overhead is reported over 128 iterations.
+
+Figure~\ref{fig:ckre}(a) and (b) show results for checkpoint and restoration, respectively.
+% For checkpoint, \ans\ outperforms other tested solutions by more than XX\%, primarily because the logging overhead is amortized into write operations, while the checkpoint only needs to create a new event in the TCC.
+% In contrast, \texttt{DeltaFS} and \texttt{ContextFS} require building a new writable copy of the subtree during checkpointing, which is far more expensive than TCC updates in \ans.
+% Furthermore, at checkpoint time, \texttt{BranchFS} must copy the entire subtree, while \texttt{Btrfs} must flush dirty pages to persistent storage (the only one using synchronous persistence, which cannot be disabled), causing both systems to incur substantial checkpoint latency.
+%
+For checkpoint, \ans\ and \texttt{YoloFS} perform the best, because the logging overhead is amortized into the write operations and the checkpoint itself does almost nothing.
+\ans\ only creates a new event in the TCC.
+\texttt{DeltaFS} and \texttt{ContextFS} are more expensive than \ans\ because they build a new writable copy of the subtree, yet they still stay below 2ms in all cases, which is practically acceptable.
+\texttt{Precopy} and \texttt{BranchFS} are the worst and are about three orders of magnitude slower than \ans.
+\texttt{Precopy} copies the entire file.
+\texttt{BranchFS} materializes its branch as a full copy of the directory tree rather than a metadata-level snapshot, so checkpoint recursively copies the whole visible dataset.
+\texttt{Btrfs} is also slow because it must flush dirty pages to persistent storage (the only one using synchronous persistence, which cannot be disabled), incurring substantial checkpoint latency.
+%Thus, its overhead depends on the workload, and this test is unfavorable to it because there are many dirty pages. If the background flusher has already written the dirty pages back, its checkpoint performance would improve.
+\texttt{Btrfs} checkpoint overhead is workload-dependent, making this dirty-page-heavy test unfavorable; its performance improves if the background flusher has already written the pages back.
+
+% For restoration, \ans\ and \texttt{DeltaFS} perform comparably, outperforming other tested solutions by orders of magnitude.
+% \ans\ benefits from its preview-based restoration technique, requiring only a lightweight construction of preview metadata, whereas \texttt{DeltaFS} only needs to create and switch to an empty upper layer during restoration.
+For restoration, \ans\ remains the best, and \texttt{ContextFS}, \texttt{DeltaFS}, and \texttt{YoloFS} are all below 3ms in all cases, so their impact on real applications is negligible.
+This is because their restore operations are lightweight.
+\ans\ only constructs preview metadata, whereas \texttt{DeltaFS} only creates and switches to an empty upper layer.
+Once restoration requires copying data back, however, it becomes several orders of magnitude slower.
+Even worse, copying cost in both checkpoint and restoration grows with the dataset.
+For instance, from 256MB to 1GiB, checkpoint and restoration overhead of \texttt{Precopy} grow by about 2.7$\times$ and 3.1$\times$, respectively. 
+\texttt{BranchFS} recursively tears down the materialized snapshot and its copies, resulting in poor restoration performance.
+
+
+
+
+\vspace{-5pt}
+\subsubsection{Design Analysis}
+\vspace{-5pt}
+
+% \ans\ comprises three core designs: causality-aware I/O capture, pipelined logging, and preview restoration.
+%\ans\ introduces pipeline logging and preview technologies to optimize checkpoint (write) and restoration performance, respectively. 
+% We evaluate the impact of these features by enabling and disabling them within \ans.
+
+% 1) causality-aware I/O Capture is designed to improve the rollback success rate, while being expected to incur low performance overhead.
+
+% 2) Pipeline logging is designed to optimize the copying of old data during write operations. The \texttt{AgentNS-nopipe} in Figure~\ref{} and~\ref{} is the case where the pipeline logging is not enabled. The results indicate that the pipeline logging yields performance gains of XX\% to XX\% when the I/O size exceeds 32KB.
+% This is because copying old data to the log represents the primary overhead in these scenarios, and pipelining allows this process to run in parallel with front-end I/Os.
+
+% 3) Preview-based Restoration.
+%
+
+
+\ans\ employs pipelined logging and preview restoration to improve performance.
+% of write and restoration, respectively.
+We analyze their impact by disabling each in turn.
+%
+In Figure~\ref{fig:fsre} (a)(b), \texttt{No-Pipeline} shows \ans\ performance after disabling pipelined logging.
+% Pipelined logging overlaps the old-data copy with the front-end write.
+As the copying runs synchronously before each write, the bandwidth without pipelined logging drops by about 2.3$\times$ for 1~MB sequential writes and 2.1$\times$ for random writes.
+Even without this optimization, \ans\ still outperforms ``Stacked FS'' systems for two reasons.
+First, its write path does not carry the overhead of a stacking framework.
+Second, the thread pool in \ans\ enables concurrent data copy.
+Consequently, at small I/O sizes where the concurrent copying is less effective, \texttt{No-Pipeline} performs close to the baselines, such as only 11\% better than \texttt{BranchFS} at 1KB random writes.
+%
+In Figure~\ref{fig:ckre} (b), \texttt{No-Preview} shows restoration overhead in \ans\ after disabling preview.
+Without preview, front-end file accesses must wait for the old data to be copied back, which slows \ans\ restores about 184$\times$ at 1GB checkpoint size.
+In this case, \ans\ is clearly worse than ``Stacked FS'' systems, because their restore switches back to a previous branch or generation without copying data.
+
+
+
+\vspace{-5pt}
+\subsection{Real-World Application}
+%\vspace{-5pt}
+
+
+%\vspace{-5pt}
+\subsubsection{Email Archiving (OpenClaw)}
+\vspace{-5pt}
+
+This experiment uses OpenClaw to sequentially execute three requests on the Enron email dataset~\cite{enron_ecml_04} (200,000 emails): uniform-format renaming (R1), archiving by email type (R2), and duplicate-email deletion (R3).
+Before each request, OpenClaw invokes the tested rollback mechanism to create a checkpoint.
+After R3 completes, we inject an error by deleting the archive directory, and then restore and re-execute entire R3.
+Finally, we evaluate the end-to-end execution time and the correctness of the entire email archiving task (not included in the timing).
+It is a metadata-intensive workload. 
+% involving a large number of creations, renames, and deletions.
+
+% Figure~\ref{} shows the results. All tested solutions passed the correctness verification. 
+
+Figure~\ref{fig:appre}(a) breaks the end-to-end time into C/R, agent execution, and LLM invocation.
+\ans\ completes the fastest, about 12\% faster than \texttt{Btrfs} and nearly 2$\times$ faster than \texttt{DeltaFS}.
+The time spent on LLM is nearly constant across all systems, so the gap comes mainly from agent execution and C/R.
+From the execution perspective, \ans\ is close to \texttt{Precopy} and \texttt{Btrfs}, because its metadata operations are almost not slowed down by a stacking layer, and this is consistent with Figure~\ref{fig:meta}.
+\texttt{BranchFS}, \texttt{ContextFS}, and \texttt{DeltaFS}, by contrast, inflate the execution through their stacking paths.
+From the C/R perspective, \texttt{Precopy} and \texttt{BranchFS} are slow, as already shown in Figure~\ref{fig:ckre}, increasing their end-to-end execution time.
+\texttt{Btrfs} incurs little C/R cost, because metadata operations produce few dirty pages to flush, so the C/R overhead of \ans, \texttt{Btrfs}, \texttt{DeltaFS}, and \texttt{ContextFS} is negligible.
+% YoloFS is omitted because it keeps crashing during email archiving.
+
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.48\textwidth]{fig/app.pdf}
+\vspace{-20pt}
+\caption{\small Real-world Application Performance.
+\texttt{YoloFS} keeps crashing in (a), while \texttt{BranchFS} and \texttt{ContextFS} crash in (b).
+}
+\label{fig:appre}
+\vspace{-16pt}
+\end{figure}
+
+
+\vspace{-5pt}
+\subsubsection{Database Tuning (Claude Code)}
+\vspace{-5pt}
+
+This experiment uses Claude Code to reduce WAL (write-ahead log) size by tuning the configuration parameters of PostgreSQL (\ie, \textit{wal\_compression}, \textit{max\_wal\_size}, and \textit{min\_wal\_size}). Before tuning, the task uses TPC-C~\cite{tpcc} to construct the dataset (11.8 GB). The tuning process consists of eight requests corresponding to eight parameter configurations. Each request modifies the parameters and evaluates them on the dataset, after which the optimal configuration is selected. Because each tuning round modifies the dataset, we create a checkpoint of the dataset before tuning begins and roll back the I/O generated by each request after it completes, thereby avoiding reconstructing the dataset for every tuning round.
+Finally, we measure the end-to-end execution time of the tuning task and verify the correctness of the PostgreSQL state (not included in the timing).
+In additional, the native C/R mechanism of PostgreSQL (\texttt{PGSQL-Ckpt}) is also included in the evaluation.
+It is a write-intensive workload, with most writes arising from database table updates and reorganization.
+
+Figure~\ref{fig:appre}(b) shows the results. 
+% \texttt{BranchFS} and \texttt{ContextFS} are excluded from the comparison because they crashed under this workload.
+\texttt{Precopy} and \texttt{PGSQL-Ckpt} are the slowest, because their checkpointing copies a large amount of data, and this C/R cost is far larger than in the email workload since the dataset is larger.
+For \texttt{Precopy}, the cost is not just the copy itself but also the LLM time spent deciding which files to copy.
+The other baselines are relatively close in end-to-end time, but their execution still slows down, such as \texttt{Btrfs} being about 35\% slower than \ans\ in execution.
+Overall, \ans\ is the best, about 17\% and 10\% faster than \texttt{YoloFS} and \texttt{DeltaFS}, respectively.
+Notably, to allow as many systems as possible to complete this experiment, Claude Code launches the database with its data mounted in the same workspace as the agent session, eliminating out-of-workspace accesses and external writers.
+

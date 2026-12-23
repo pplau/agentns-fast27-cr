@@ -1,0 +1,22 @@
+\subsection*{Abstract}
+
+\iffalse
+This paper revisits the usage of DRAM cache in DRAM-PM heterogeneous memory file systems. 
+With a comprehensive analysis of existing file systems with cache-based and DAX-based designs, 
+we show that both suffer from suboptimal performance due to excessive data movement. 
+To this end, this paper presents a cache management layer atop heterogeneous memory, namely \name, which integrates DRAM cache with virtual memory management. \name\ is further incorporated with two techniques called zero-copy caching and parallel-optimized cache management, which facilitates fast data transfer between file systems and applications as well as efficient data synchronization/migration between DRAM and PM.
+We further design and implement a library file system upon \name, called \fsname.
+Microbenchmarks show that \fsname\ provides up to two orders of magnitude performance improvement 
+over existing file systems in file {\tt read/write}.
+With real-world applications, \fsname\ achieves up to 10.6 and 9.9 times performance speedup over state-of-the-art DAX-based and cache-based file systems, respectively.
+%77.4\% and 89.3\% better performance than state-of-the-art DAX-based and cache-based file systems, respectively.
+\fi 
+
+This paper examines the I/O bottlenecks in the container image service. 
+With a comprehensive analysis of existing lazy loading solutions and related optimizations, we show that they suffer from high I/O amplification and network traffic.
+Further, we find that the root cause of these problems lies in the container image abstraction based on storage-oriented and globally-oriented.
+To this end, this paper proposes a new image abstraction with memory-oriented and service-oriented, called runtime image, which represents the memory state of the root file system of the container service. 
+We design and implement \name, an I/O accelerator based on the runtime image for container image service.
+\name\ proposes an efficient runtime image structure that works with a runtime page cache on a host node to achieve efficiency image service.
+The evaluation shows that \name\ reduce the container cold startup latency by up to \hl{XX\%} compared with existing solutions.
+With real-world applications, \name\ achieves up to \hl{XX and XX times} performance speedup over other systems in the object storage and ML training scenarios.

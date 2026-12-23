@@ -1,0 +1,393 @@
+% REVIEWED BIBLIOGRAPHY CANDIDATES.
+% This file is saved separately and is not referenced by agentns.tex.
+%
+% Suggested candidate pool for the 30 active empty citations:
+% sections/intro.tex:6   -> react_iclr_23,llm_agent_survey_fcs_24,
+%                           generative_agents_uist_23,voyager_tmlr_24,
+%                           swe_agent_neurips_24
+% sections/intro.tex:12  -> tree_search_tmlr_25,lats_icml_24,
+%                           reflexion_neurips_23,tree_of_thoughts_neurips_23
+% sections/intro.tex:13  -> crab_arxiv_26,deltabox_arxiv_26,isolategpt_ndss_25,
+%                           firecracker_nsdi_20,firecracker_gvisor_vee_20,
+%                           rund_atc_22,faasm_atc_20
+% sections/intro.tex:26  -> rewind
+% sections/intro.tex:29  -> branchfs_arxiv_26 and yolofs_sosp_26
+% sections/intro.tex:34  -> btrfs_tos_13
+% sections/motiv.tex:17  -> branchfs_arxiv_26,contextfs,yolofs_sosp_26,deltabox_arxiv_26
+% sections/motiv.tex:18  -> btrfs_tos_13,zfs_fast_03
+% sections/motiv.tex:36  -> claude_code,codex_agent,opencode,openclaw,hermes_agent
+% sections/motiv.tex:39  -> hallucination_tois_25,hallucination_csur_23,
+%                           truthfulqa_acl_22,selfcheckgpt_emnlp_23,
+%                           toolbehonest_emnlp_24,agent_risks_iclr_24,
+%                           agentbench_iclr_24,taubench_iclr_25
+% sections/motiv.tex:51  -> bubblewrap,e2b,deltabox_arxiv_26,agentenv
+% sections/motiv.tex:108 -> branchfs_arxiv_26 and yolofs_sosp_26
+% sections/motiv.tex:121 -> btrfs_tos_13
+% sections/rbench.tex:168 -> agentsight_pacmi_25,wap5_www_06,
+%                            blackbox_tracing_sosp_03,precisetracer_tpds_12
+% sections/eval.tex:6    -> deepseek_v4_arxiv_26
+% sections/eval.tex:346  -> enron_ecml_04
+% sections/eval.tex:363  -> tpcc
+%
+% Notes for review:
+% 1. DeltaFS is a mechanism introduced by the DeltaBox paper, so both names map
+%    to deltabox_arxiv_26 rather than to an unrelated system named DeltaFS.
+% 2. The source text spells AgentENV as AgentEVN; the entry below uses the
+%    official project name. No LaTeX source has been changed.
+% 3. The existing key `codex` in agentns.bib is the 2021 Codex model paper.
+%    `codex_agent` below denotes the current coding-agent product.
+% 4. AgenticOS 2026 has no formal proceedings, so BranchFS is cited through
+%    its archived paper rather than as a proceedings publication.
+% 5. AgentSight documents LLM-assisted causal correlation, but does not itself
+%    establish the stronger claim "only probabilistic tracking" in rbench.tex.
+% 6. The shared BranchFS/YoloFS description in intro.tex:29 does not precisely
+%    describe YoloFS, although the YoloFS citation itself is the intended paper.
+% 7. Tree of Thoughts supports multi-path reasoning and backtracking, but not
+%    retries with file-system side effects; it is an optional citation at
+%    intro.tex:12 rather than a substitute for LATS/Reflexion/Tree Search.
+% 8. WAP5, black-box tracing, and PreciseTracer support the limitations of
+%    probabilistic request/event attribution, but they are not agent-specific.
+%    Use them at rbench.tex:168 only if the claim is broadened accordingly.
+% 9. The multi-entry lines above are candidate pools; they need not all appear
+%    in the final citation cluster.
+
+@inproceedings{react_iclr_23,
+author = {Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and Karthik Narasimhan and Yuan Cao},
+title = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2023},
+}
+
+@article{llm_agent_survey_fcs_24,
+author = {Lei Wang and Chen Ma and Xueyang Feng and Zeyu Zhang and Hao Yang and Jingsen Zhang and Zhiyuan Chen and Jiakai Tang and Xu Chen and Yankai Lin and Wayne Xin Zhao and Zhewei Wei and Jirong Wen},
+title = {A Survey on Large Language Model Based Autonomous Agents},
+journal = {Frontiers of Computer Science},
+year = {2024},
+volume = {18},
+pages = {186345},
+}
+
+@inproceedings{generative_agents_uist_23,
+author = {Joon Sung Park and Joseph C. O'Brien and Carrie Jun Cai and Meredith Ringel Morris and Percy Liang and Michael S. Bernstein},
+title = {Generative Agents: Interactive Simulacra of Human Behavior},
+booktitle = {Proceedings of the ACM Symposium on User Interface Software and Technology (UIST)},
+year = {2023},
+}
+
+@article{voyager_tmlr_24,
+author = {Guanzhi Wang and Yuqi Xie and Yunfan Jiang and Ajay Mandlekar and Chaowei Xiao and Yuke Zhu and Linxi Fan and Anima Anandkumar},
+title = {{Voyager}: An Open-Ended Embodied Agent with Large Language Models},
+journal = {Transactions on Machine Learning Research},
+year = {2024},
+}
+
+@inproceedings{swe_agent_neurips_24,
+author = {John Yang and Carlos E. Jimenez and Alexander Wettig and Kilian Lieret and Shunyu Yao and Karthik Narasimhan and Ofir Press},
+title = {{SWE-agent}: Agent-Computer Interfaces Enable Automated Software Engineering},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2024},
+}
+
+@article{tree_search_tmlr_25,
+author = {Jing Yu Koh and Stephen McAleer and Daniel Fried and Ruslan Salakhutdinov},
+title = {Tree Search for Language Model Agents},
+journal = {Transactions on Machine Learning Research},
+year = {2025},
+}
+
+@inproceedings{lats_icml_24,
+author = {Andy Zhou and Kai Yan and Michal Shlapentokh-Rothman and Haohan Wang and Yu-Xiong Wang},
+title = {Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models},
+booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+year = {2024},
+}
+
+@inproceedings{reflexion_neurips_23,
+author = {Noah Shinn and Federico Cassano and Ashwin Gopinath and Karthik Narasimhan and Shunyu Yao},
+title = {{Reflexion}: Language Agents with Verbal Reinforcement Learning},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2023},
+}
+
+@inproceedings{tree_of_thoughts_neurips_23,
+author = {Shunyu Yao and Dian Yu and Jeffrey Zhao and Izhak Shafran and Thomas L. Griffiths and Yuan Cao and Karthik Narasimhan},
+title = {Tree of Thoughts: Deliberate Problem Solving with Large Language Models},
+booktitle = {Proceedings of the Conference on Neural Information Processing Systems (NeurIPS)},
+year = {2023},
+}
+
+@article{crab_arxiv_26,
+author = {Tianyuan Wu and Chaokun Chang and Lunxi Cao and Wei Gao and Wei Wang},
+title = {{Crab}: A Semantics-Aware Checkpoint/Restore Runtime for Agent Sandboxes},
+journal = {arXiv preprint arXiv:2604.28138},
+year = {2026},
+}
+
+@misc{rewind,
+author = {Anthropic},
+title = {{Checkpointing}},
+howpublished = {\url{https://code.claude.com/docs/en/checkpointing}},
+year = "2026",
+month = Sep,
+}
+
+% AgenticOS 2026 has no formal proceedings; cite the archived paper.
+@article{branchfs_arxiv_26,
+author = {Cong Wang and Yusheng Zheng},
+title = {Fork, Explore, Commit: {OS} Primitives for Agentic Exploration},
+journal = {arXiv preprint arXiv:2602.08199},
+year = {2026},
+}
+
+@misc{contextfs,
+author = {THU Storage},
+title = {{ContextFS}: Context File System for Agentic {AI}},
+howpublished = {\url{https://github.com/thustorage/ContextFS}},
+year = "2026",
+month = Sep,
+}
+
+@inproceedings{yolofs_sosp_26,
+author = {Shawn Wanxiang Zhong and Junxuan Liao and Jing Liu and Mai Zheng and Andrea C. Arpaci-Dusseau and Remzi H. Arpaci-Dusseau},
+title = {Don't Let {AI} Agents {YOLO} Your Files: Information and Control in Agent-Native Filesystems},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+year = {2026},
+}
+
+@article{deltabox_arxiv_26,
+author = {Yunpeng Dong and Jingkai He and Shiqi Liu and Yuze Hou and Dong Du and Zhonghu Xu and Si Yu and Baochuan Yang and Yubin Xia and Haibo Chen},
+title = {{DeltaBox}: Scaling Stateful {AI} Agents with Millisecond-Level Sandbox Checkpoint/Rollback},
+journal = {arXiv preprint arXiv:2605.22781},
+year = {2026},
+}
+
+@inproceedings{isolategpt_ndss_25,
+author = {Yuhao Wu and Franziska Roesner and Tadayoshi Kohno and Ning Zhang and Umar Iqbal},
+title = {{IsolateGPT}: An Execution Isolation Architecture for {LLM}-Based Agentic Systems},
+booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+year = {2025},
+}
+
+@inproceedings{firecracker_nsdi_20,
+author = {Alexandru Agache and Marc Brooker and Andreea Florescu and Alexandra Iordache and Anthony Liguori and Rolf Neugebauer and Phil Piwonka and Diana-Maria Popa},
+title = {{Firecracker}: Lightweight Virtualization for Serverless Applications},
+booktitle = {Proceedings of the USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+year = {2020},
+}
+
+@inproceedings{firecracker_gvisor_vee_20,
+author = {Anjali and Tyler Caraza-Harter and Michael M. Swift},
+title = {Blending Containers and Virtual Machines: A Study of {Firecracker} and {gVisor}},
+booktitle = {Proceedings of the ACM SIGPLAN/SIGOPS International Conference on Virtual Execution Environments (VEE)},
+year = {2020},
+}
+
+@inproceedings{rund_atc_22,
+author = {Zijun Li and Jiagan Cheng and Quan Chen and Eryu Guan and Zizheng Bian and Yi Tao and Bin Zha and Qiang Wang and Weidong Han and Minyi Guo},
+title = {{RunD}: A Lightweight Secure Container Runtime for High-density Deployment and High-concurrency Startup in Serverless Computing},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2022},
+}
+
+@inproceedings{faasm_atc_20,
+author = {Simon Shillaker and Peter Pietzuch},
+title = {{Faasm}: Lightweight Isolation for Efficient Stateful Serverless Computing},
+booktitle = {Proceedings of the USENIX Annual Technical Conference (ATC)},
+year = {2020},
+}
+
+@article{btrfs_tos_13,
+author = {Ohad Rodeh and Josef Bacik and Chris Mason},
+title = {{BTRFS}: The {Linux} {B-Tree} Filesystem},
+journal = {ACM Transactions on Storage},
+year = {2013},
+volume = {9},
+number = {3},
+pages = {9:1-9:32},
+}
+
+@inproceedings{zfs_fast_03,
+author = {Matt Ahrens and Jeff Bonwick and Val Henson and Mark Maybee and Mark Shellenbaum},
+title = {The Zettabyte File System},
+booktitle = {Proceedings of the USENIX Conference on File and Storage Technologies (FAST)},
+year = {2003},
+}
+
+@misc{claude_code,
+author = {Anthropic},
+title = {{Claude Code}},
+howpublished = {\url{https://code.claude.com/docs}},
+year = "2026",
+month = Sep,
+}
+
+@misc{codex_agent,
+author = {OpenAI},
+title = {{Codex}},
+howpublished = {\url{https://openai.com/codex/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{opencode,
+author = {OpenCode},
+title = {{OpenCode}: The Open Source {AI} Coding Agent},
+howpublished = {\url{https://opencode.ai/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{openclaw,
+author = {OpenClaw},
+title = {{OpenClaw}: Open-Source Personal {AI} Assistant},
+howpublished = {\url{https://openclaw.ai/}},
+year = "2026",
+month = Sep,
+}
+
+@misc{hermes_agent,
+author = {Nous Research},
+title = {{Hermes Agent}},
+howpublished = {\url{https://github.com/NousResearch/hermes-agent}},
+year = "2026",
+month = Sep,
+}
+
+@article{hallucination_tois_25,
+author = {Lei Huang and Weijiang Yu and Weitao Ma and Weihong Zhong and Zhangyin Feng and Haotian Wang and Qianglong Chen and Weihua Peng and Xiaocheng Feng and Bing Qin and Ting Liu},
+title = {A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions},
+journal = {ACM Transactions on Information Systems},
+year = {2025},
+volume = {43},
+number = {2},
+pages = {42:1-42:55},
+}
+
+@article{hallucination_csur_23,
+author = {Ziwei Ji and Nayeon Lee and Rita Frieske and Tiezheng Yu and Dan Su and Yan Xu and Etsuko Ishii and Yejin Bang and Andrea Madotto and Pascale Fung},
+title = {Survey of Hallucination in Natural Language Generation},
+journal = {ACM Computing Surveys},
+year = {2023},
+volume = {55},
+number = {12},
+pages = {248:1-248:38},
+}
+
+@inproceedings{truthfulqa_acl_22,
+author = {Stephanie Lin and Jacob Hilton and Owain Evans},
+title = {{TruthfulQA}: Measuring How Models Mimic Human Falsehoods},
+booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+year = {2022},
+}
+
+@inproceedings{selfcheckgpt_emnlp_23,
+author = {Potsawee Manakul and Adian Liusie and Mark Gales},
+title = {{SelfCheckGPT}: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models},
+booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+year = {2023},
+}
+
+@inproceedings{toolbehonest_emnlp_24,
+author = {Yuxiang Zhang and Jing Chen and Junjie Wang and Yaxin Liu and Cheng Yang and Chufan Shi and Xinyu Zhu and Zihao Lin and Hanwen Wan and Yujiu Yang and Tetsuya Sakai and Tian Feng and Hayato Yamana},
+title = {{ToolBeHonest}: A Multi-Level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models},
+booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+year = {2024},
+}
+
+@inproceedings{agent_risks_iclr_24,
+author = {Yangjun Ruan and Honghua Dong and Andrew Wang and Silviu Pitis and Yongchao Zhou and Jimmy Ba and Yann Dubois and Chris J. Maddison and Tatsunori Hashimoto},
+title = {Identifying the Risks of {LM} Agents with an {LM}-Emulated Sandbox},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2024},
+}
+
+@inproceedings{agentbench_iclr_24,
+author = {Xiao Liu and Hao Yu and Hanchen Zhang and Yifan Xu and Xuanyu Lei and Hanyu Lai and Yu Gu and Hangliang Ding and Kaiwen Men and Kejuan Yang and Shudan Zhang and Xiang Deng and Aohan Zeng and Zhengxiao Du and Chenhui Zhang and Sheng Shen and Tianjun Zhang and Yu Su and Huan Sun and Minlie Huang and Yuxiao Dong and Jie Tang},
+title = {{AgentBench}: Evaluating {LLM}s as Agents},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2024},
+}
+
+@inproceedings{taubench_iclr_25,
+author = {Shunyu Yao and Noah Shinn and Pedram Razavi and Karthik Narasimhan},
+title = {{{$\tau$}-bench}: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+booktitle = {Proceedings of the International Conference on Learning Representations (ICLR)},
+year = {2025},
+}
+
+@misc{bubblewrap,
+author = {Bubblewrap Developers},
+title = {{Bubblewrap}: Low-Level Unprivileged Sandboxing Tool},
+howpublished = {\url{https://github.com/containers/bubblewrap}},
+year = "2026",
+month = Sep,
+}
+
+@misc{e2b,
+author = {E2B},
+title = {{E2B}: Secure Cloud Sandboxes for {AI} Agents},
+howpublished = {\url{https://github.com/e2b-dev/E2B}},
+year = "2026",
+month = Sep,
+}
+
+@misc{agentenv,
+author = {KVCache.AI},
+title = {{AgentENV}: Running Agent Environments at Scale},
+howpublished = {\url{https://github.com/kvcache-ai/AgentENV}},
+year = "2026",
+month = Sep,
+}
+
+@inproceedings{agentsight_pacmi_25,
+author = {Yusheng Zheng and Yanpeng Hu and Tong Yu and Andi Quinn},
+title = {{AgentSight}: System-Level Observability for {AI} Agents Using {eBPF}},
+booktitle = {Proceedings of the Workshop on Practical Adoption Challenges of ML for Systems (PACMI)},
+year = {2025},
+}
+
+@inproceedings{wap5_www_06,
+author = {Patrick Reynolds and Janet L. Wiener and Jeffrey C. Mogul and Marcos K. Aguilera and Amin Vahdat},
+title = {{WAP5}: Black-Box Performance Debugging for Wide-Area Systems},
+booktitle = {Proceedings of the International Conference on World Wide Web (WWW)},
+year = {2006},
+}
+
+@inproceedings{blackbox_tracing_sosp_03,
+author = {Marcos K. Aguilera and Jeffrey C. Mogul and Janet L. Wiener and Patrick Reynolds and Athicha Muthitacharoen},
+title = {Performance Debugging for Distributed Systems of Black Boxes},
+booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+year = {2003},
+}
+
+@article{precisetracer_tpds_12,
+author = {Bo Sang and Jianfeng Zhan and Gang Lu and Haining Wang and Dongyan Xu and Lei Wang and Zhihong Zhang and Zhen Jia},
+title = {Precise, Scalable, and Online Request Tracing for Multitier Services of Black Boxes},
+journal = {IEEE Transactions on Parallel and Distributed Systems},
+year = {2012},
+volume = {23},
+number = {6},
+pages = {1159-1167},
+}
+
+@article{deepseek_v4_arxiv_26,
+author = {{DeepSeek-AI} and others},
+title = {{DeepSeek-V4}: Towards Highly Efficient Million-Token Context Intelligence},
+journal = {arXiv preprint arXiv:2606.19348},
+year = {2026},
+}
+
+@inproceedings{enron_ecml_04,
+author = {Bryan Klimt and Yiming Yang},
+title = {The {Enron} Corpus: A New Dataset for Email Classification Research},
+booktitle = {Proceedings of the European Conference on Machine Learning (ECML)},
+year = {2004},
+}
+
+@misc{tpcc,
+author = {Transaction Processing Performance Council},
+title = {{TPC Benchmark C} Standard Specification, Revision 5.11},
+howpublished = {\url{https://www.tpc.org/TPC_Documents_Current_Versions/pdf/tpc-c_v5.11.0.pdf}},
+year = "2010",
+month = Feb,
+}

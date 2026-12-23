@@ -1,0 +1,213 @@
+\vspace{-5pt}
+\section{Introduction}
+\label{s:intro}
+\vspace{-5pt}
+
+Agents powered by large language models (LLMs) autonomously plan and execute multi-step tasks~\cite{react_iclr_23,llm_agent_survey_fcs_24,generative_agents_uist_23,voyager_tmlr_24,swe_agent_neurips_24}, and have been widely adopted in various fields.
+%[agent uncertainty + why need rollback]
+%Agents powered by large language models (LLMs) autonomously plan and execute multi-step tasks, and have been widely adopted in software development (\eg, Claude Code, Codex, and OpenCode) and personal assistance (\eg, OpenClaw and Hermes).
+%However, hallucinations and capability limitations of LLMs make agent behavior uncertain in two cases: action errors, where an agent performs an unintended operation, and task failures, where seemingly valid operations do not accomplish the overall goal and leave undesirable state changes.
+%Existing agent systems mainly mitigate these risks through user authorization, which requires approval before sensitive actions, and environment isolation, which confines an agent and its side effects within a sandbox.
+However, hallucinations and capability limitations of LLMs make agent behavior uncertain~\cite{hallucination_tois_25,hallucination_csur_23,toolbehonest_emnlp_24,agent_risks_iclr_24}, which appears in two cases: 1) Action error -- an agent performs unintended operations (\eg, accidental deletion), and 
+2) Task failure -- the planned operations execute correctly, but the overall task fails (\eg, multipath retries~\cite{lats_icml_24,reflexion_neurips_23,tree_search_tmlr_25}). 
+Existing agents mainly mitigate these risks through two approaches. One approach is user authorization, which requires human approval before sensitive actions. The other is runtime isolation, which confines the agent and its side effects within sandboxes~\cite{isolategpt_ndss_25,crab_arxiv_26,deltabox_arxiv_26,firecracker_nsdi_20}. 
+These defenses can reduce the likelihood or scope of damage but cannot reverse changes that have already occurred, creating a strong demand for file rollback to recover from uncertain agent execution.
+
+
+%[rollback solutions]
+Agent workloads impose three requirements on the rollback mechanism.
+First, strong rollback capability — supporting rollback at agent event granularity (\eg, request, tool call) across diverse scenarios (\eg, arbitrary access paths, asynchronous I/O).
+Second, minimal end-to-end impact — achieving good performance in both write operations and checkpoint/restoration (C/R).
+Third, file system compatibility — avoiding dependency on a specific file system.
+%Agent workloads require rollback mechanisms to combine broad coverage, fast checkpoint/restoration (C/R), low file-access overhead, and compatibility with existing file systems.
+
+However, existing rollback solutions cannot simultaneously satisfy all requirements.
+They fall into three categories:
+1) The ``Pre-Copy'' solutions (\eg, Rewind~\cite{rewind}, Git) preserve old files before modification.
+%They retain native access performance and broad compatibility, but only support rollbacks for predictable agent I/Os and suffer from coarse-grained copying in C/R.
+They support rollback only for predictable agent I/Os and suffer from coarse-grained copying during C/R.
+2) The ``Stacked FS'' solutions (\eg, BranchFS~\cite{branchfs_arxiv_26}, YoloFS~\cite{yolofs_sosp_26}) create multi-version branches for selected directories.
+%Their rollback can only cover I/Os that fall within the mount point and the scope of checkpoint calls, while sacrificing write performance to gain C/R performance.
+They can only roll back synchronous I/Os within their mount points, while trading write performance for C/R performance.
+%(occur within checkpoint boundaries) 
+%They work over different underlying file systems, but fixed protection boundaries limit coverage and copy-on-write slows normal I/O.
+3) The ``Snapshot FS'' solutions (\eg, Btrfs~\cite{btrfs_tos_13}) integrate C/R capabilities into kernel file systems.
+%They provide efficient checkpoint/restore, but have limited coverage, add file-access overhead, and bind users to a specific file system.
+They sacrifice file system compatibility, and the copy-on-write (COW) design results in suboptimal write and C/R performance.
+
+
+%[rbench + bottleneck]
+Regarding the aforementioned requirements, compatibility can be ensured by stacking a rollback mechanism atop the file system;
+however, existing studies lack a quantitative evaluation of rollback mechanisms for agent workloads that considers both rollback capability and end-to-end impact.
+We therefore design \rb\ to fill this gap.
+For rollback capability, \rb\ runs 118 cases covering eight major dimensions of agent I/O behavior in a real agent to measure rollback success rates.
+For end-to-end impact, \rb\ embeds rollback mechanisms into file-operation streams, jointly measuring write slowdown and C/R overhead.
+
+
+We use \rb\ to evaluate representative solutions from the three categories above and reveal two bottlenecks.
+1) Weak rollback capability. The workspace and wall-clock boundaries of existing C/R mechanisms do not align with the spatial and temporal I/O scope of agent events, allowing arbitrary-path accesses and asynchronous I/Os that outlive the checkpoint window to escape rollback.
+2) Significant end-to-end impact. Existing solutions place replica creation and replay on the critical path of either writes or C/R, so reducing overhead on one side shifts it to the other and prevents a favorable trade-off.
+
+%We use \rb\ to evaluate representative solutions from the three categories above and identify two bottlenecks.
+%1) Weak rollback capability due to the misalignment of directory- and wall-clock-based checkpoints with I/O boundaries of agent events. For example, an agent event (\eg, request) may access files outside predefined directories or trigger asynchronous I/Os that execute after the checkpoint call, causing these operations to escape rollback.
+%2) Significant end-to-end impact stems from the difficulty of achieving a favorable trade-off between write and C/R performance. The significant end-to-end impact of existing solutions mainly arises because replica creation and replay lie on the critical path of writes and/or C/R.
+
+
+%[Goal + Motivation]
+%This work is driven by two motivations to circumvent the bottlenecks of existing solutions.
+To circumvent the bottlenecks of existing solutions, the motivation behind this work is to enable C/R to be aware of agent events, while allowing the rollback mechanism and front-end I/Os to execute in parallel.
+%The goal of this work is to design a rollback mechanism that achieves high rollback coverage and a favorable trade-off between write and C/R overhead while maintaining strong file system compatibility.
+%The first challenge is to perform C/R at agent-event granularity, because the OS cannot identify the causal relationships between agent events and I/Os. The first motivation is to tag the agent's main task with its current event and propagate this tag to causally related I/O tasks.
+%The second challenge is to keep the unavoidable data-copying cost of rollback off the critical I/O path. The second motivation is to overlap C/R with foreground I/O, thereby hiding its overhead from agent execution.
+%
+We propose \ans\ (\textbf{Agent} \textbf{N}ame\textbf{S}pace), a namespace stacked on top of existing file systems that supports I/O rollback.
+It intercepts system calls related to task (process/thread) propagation and file access, and injects a rollback mechanism into native execution paths to provide C/R at agent-event granularity.
+It incorporates two core designs, causality-aware I/O capture and parallel-optimized C/R, to improve rollback capability and reduce end-to-end impact, respectively.
+
+%[IO capture]
+\textbf{\textit{Causality-Aware I/O Capture.}}
+%The weak rollback capability of existing solutions fundamentally arise because their C/R mechanisms cannot accurately determine which I/Os belong to each agent event (\eg, request).
+\ans\ proposes the Task Causality Chain (TCC), which maintains a chronological chain of agent events for each session and records their corresponding checkpoints.
+To construct TCC, \ans\ tags the agent main task (process/thread) with the event it currently serves.
+It then intercepts system calls of task management (\eg, \texttt{fork}, \texttt{socket}) to propagate the event tag to tasks directly or indirectly triggered by the main task.
+Consequently, all tasks serving the same agent event carry the same event tag.
+%Based on the event tag, \ans\ intercepts file operations, assign each I/O to the corresponding event, and preserve its old data/metadata before modification.
+Based on the event tag, \ans\ intercepts file operations, attributes each I/O to the corresponding event, and passes its old data/metadata to the C/R module for logging in the event-based checkpoint.
+By deriving the rollback scope from causality instead of fixed path and time boundaries, TCC covers arbitrary-path and asynchronous I/Os that existing solutions miss.
+
+
+%[Parallel-Optimized C/R]
+\textbf{\textit{Parallel-Optimized C/R.}}
+%The significant end-to-end impact of existing solutions mainly arises because replica creation and replay lie on the critical path of writes and/or C/R.
+\ans\ adopts an undo log, which is friendly for byte-granular incremental checkpoint and non-intrusive integration with native I/O paths.
+\ans\ proposes two optimizations to address the primary overhead associated with the rollback mechanism.
+On the one hand, pipeline logging is designed to overlap old data copying with foreground writes, reducing the overhead of writes and checkpoints.
+On the other hand, preview-based restoration is designed to make the target rollback state accessible before log replay completes, allowing replay to proceed in the background.
+Together, these optimizations execute expensive operations of the rollback mechanism in parallel with front-end I/Os, thereby reducing end-to-end impact.
+
+
+%Its two major costs are copying old data before writes and replaying logged data during restoration. \ans\ addresses these costs with pipeline logging and preview-based restoration, respectively. Pipeline logging copies old data into the undo log and concurrently writes data whose old versions have already been logged, reducing the combined overhead of writes and checkpoints. Preview-based restoration builds a view of the target state from the undo log and exposes it to front-end I/O while replaying old data in the background.
+
+
+We implement \ans\ and integrate it into two mainstream agents (Claude Code and OpenClaw), and conduct a comprehensive evaluation.
+Regarding rollback coverage, \ans\ achieves a success rate of 91.5\% on \rb, surpassing existing typical solutions by at least 42.3 percentage points.
+In terms of end-to-end performance, \ans\ achieves up to 92.1\% of native file system write performance, while maintaining microsecond-level C/R latency.
+%In real-world agent applications for email archiving and database tuning, \ans\ achieves an end-to-end performance improvement of up to 11.9\% compared to other tested solutions, while successfully rolling back in unexpected scenarios.
+%In real-world agent applications for email archiving and database tuning, \ans\ achieves an end-to-end performance improvement of 10.2\% to 916.6\% compared to other tested solutions, while successfully rolling back in unexpected scenarios.
+In real-world email archiving (OpenClaw) and database tuning (Claude Code) applications, \ans\ successfully rolls back unintended I/Os while achieving a 1.1$\times$ to 10.2$\times$ end-to-end speedup over the other tested solutions.
+
+
+
+%------------------------------------------------------------------------------------------
+
+\iffalse
+
+%[introduce LLM + why need fast startup] 
+Large language models (LLMs) are widely used in many scenarios, such as chatbot~\cite{chatgpt,llama2} and code generation~\cite{copilt,codex}.
+MaaS (Model-as-a-Service)~\cite{infless_asplos_22,maas_bigdata_23,deepserve} is a promising technology for large-scale LLM inference, and it enables users to directly use LLM inference services through simple APIs without being aware of the complex hardware and software architectures (\eg, OpenAI~\cite{oai}, ModelArts~\cite{ma}, Bailian~\cite{bl}).
+The startup latency for inference services is a critical performance metric for MaaS systems, as it significantly impacts service QoS and resource utilization.
+Currently, the sizes of models are enormous and continue to grow, reaching hundreds of gigabytes or even terabytes. This makes model loading a major bottleneck for the startup of inference services.
+
+
+To reduce the overhead of model loading, the fundamental idea is to keep the model as close to the XPU (\eg, GPU, NPU) as possible.
+Storing (hot) models on high-speed SSDs at inference nodes is a method that balances performance and cost, widely adopted in both industry and academia.
+However, simply using the local file system to store models is suboptimal, as it fails to fully leverage the performance of storage/interconnect hardware.
+Some existing works aim to address this shortcoming, \eg, ServerlessLLM~\cite{sllm_osdi_24} improves the bandwidth utilization of SSDs by using pipeline loading; BlitzScale~\cite{blitz_osdi_25} achieves model sharing via high-speed interconnects (NVLink~\cite{nvlink}, RDMA) between GPUs.
+
+
+There is an overlooked disadvantage in the existing model loading optimizations~\cite{blitz_osdi_25,sllm_osdi_24} -- trading off compatibility for performance. They have a strong dependency on customized software and specific hardware.
+However, 
+%based on our industrial experience, 
+compatibility is crucial and determines whether a technology can be applied in real-world scenarios. 
+%For example, as an infrastructure vendor, we cannot intrusively modify the customers' inference software stack, OS, and hardware.
+To ensure strong compatibility for model loading optimization, we need to consider three dimensions:
+1) It must be compatible with inference software ecosystems, such as frameworks and model formats.
+2) It has no intrusive modifications to the OS kernel, as the cost of switching the kernel in a production environment is extremely high.
+3) It has no hardware dependencies, making it suitable for a wider range of platforms.
+%Therefore, we expect the model loading optimization to be modular, such as being an independent kernel module/system service.
+
+
+\textbf{\textit{Goal \& Motivation.}}
+The goal of this work is to provide ultimate model loading acceleration on local file systems while ensuring compatibility. According to our analysis, the performance bottleneck of the kernel file system in model loading primarily stems from the inefficient cache policy of the kernel, which is mainly reflected in:
+1) The prefetching policy fails to fully utilize the substantial idle bandwidth of SSDs.
+2) The affinity of XPU has not been fully utilized.
+3) The eviction policy cannot accurately perceive the temporal locality during model loading.
+Our motivation is to make the kernel page cache programmable and enable the policy to adaptively optimize for different inference services.
+%We first propose a programmable page cache framework, and then design an acceleration policy for model loading based on it.
+
+
+
+
+\vspace{5pt}
+\noindent{\textbf{Programmable Page Cache (\ppc).}}
+The cache programming framework must meet the requirements of being non-intrusive to the kernel, flexible, and lightweight. Although some techniques allow users to control the cache behavior to some extent, they cannot simultaneously meet these three requirements.
+For example,
+the FUSE-based solutions~\cite{xfuse_atc_21,rfuse_fast_24} provide high flexibility for users to implement the whole file system in the userspace, but they have a heavy software stack;
+%they do not meet the lightweight requirement;
+%(\eg, XFUSE~\cite{}, RFUSE~\cite{})
+the eBPF-based solutions~\cite{fetchbpf_atc_24,pageflex_atc_25,cache_sosp_25} allow users to inject customized cache policies into the kernel, but they lack flexibility (\eg, complex policies are not supported) and may involve intrusive modifications to the kernel (\eg, adding kfunc/helper).
+%(\eg, FetchBPF~\cite{}, PageFlex~\cite{}, cacheebpf~\cite{})
+
+
+
+
+%Although there are some techniques provide the mechanisms for users to control the cache behavior to some extent, they can not meet the requirements of transparency, flexibility, and lightweight at the same time. 
+%For example, FUSE~\cite{} give a high flexibility for users to implement the whole file system in the userspace, but it suffers from an non-negligible overhead~\cite{};
+
+%The kernel's built-in file system event mechanisms (\eg, fanotify~\cite{}, fscache~\cite{}, and fadvise~\cite{}) ensure transparency, but their flexibility and performance are suboptimal;
+
+%FetchBPF~\cite{} and PageFlex~\cite{} leverage eBPF~\cite{} to allow users to inject customized cache policies to kernel, but they are difficult to support dynamic cache policy switching, which is inflexible.
+%CrossPrefetch~\cite{} is a userspace cache system, but it does not provide flexible programming capabilities.
+
+This work proposes \ppc\ (\textbf{P}rogrammable \textbf{P}age \textbf{C}ache) framework to meet all three requirements.
+\ppc\ consists of a routing file system (\rfs) in the kernel and a cache policy runtime (\lib) in the userspace.
+\rfs\ is a read-only file system that stacks on top of any kernel file system. It hijacks the file operations of the underlying file system and allows the invocation of the user-defined policy within the native I/O process without modifying existing kernel modules.
+\lib\ provides VFS-like programming semantics for users to develop the cache policy in the userspace and is responsible for managing and efficiently executing user-defined policies.
+With these designs, \ppc\ can support users in implementing advanced cache policies (\eg, \mfs) with low overhead, while it can be constructed as an independent kernel module to avoid intrusive kernel modifications. 
+
+ 
+%It designed an cache control router to hijack the prefetch logic of the underlying file system, and then designed an efficient UPS (Userspace Procedures Call) mechanism to execute the user-defined logic.
+%The userspace framework provides a VFS-like programming interface and a NUMA-aware loader that allows users to implement customized cache policies flexibly and efficiently. 
+
+
+\vspace{5pt}
+\noindent{\textbf{Model-Accelerated I/O (\mfs).}}
+To enhance the efficiency of the cache policy during model loading, the policy must meet two requirements. 
+Firstly, it must be capable of sensing the I/O characteristics of model loading. For compatibility, the policy needs to be independent of the inference framework, making model loading a black box. Additionally, different inference services have distinct I/O characteristics.
+Secondly, it should be able to perform targeted optimizations based on the I/O characteristics.
+This means it needs to fully utilize idle bandwidth, XPU affinity, and temporal locality to optimize prefetching and eviction.
+
+
+We design \mfs\ (\textbf{M}odel-\textbf{A}ccelerated \textbf{I}/\textbf{O}) based on \ppc, a cache policy aimed at optimizing model loading.
+\mfs\ leverages a phenomenon -- the I/O pattern of model loading is the same across identical LLM inference services (\ie, model, tensor parallelism, \etc, are the same).
+Therefore, \mfs\ pre-builds an I/O template for each inference service, which describes the I/O sequence of each XPU during the model loading.
+When the inference service starts, \mfs\ obtains its I/O characteristics by parsing the target I/O template. It further proposes three mechanisms -- interruptible prefetching, XPU affinity loading, and ``Burn-after-Reading'' eviction -- to optimize bandwidth utilization, host-to-device transfer efficiency, and eviction accuracy, respectively.
+As a result, \mfs\ delivers state-of-the-art I/O optimization for model loading while ensuring strong compatibility.
+
+%As previously introduced, the I/O behavior of model loading for different inference services varies, but is deterministic. The key idea of the optimization is to make the file system choose a proprietary cache policy based on the inference service to be started.
+%This work designs \mfs, a file system based on \ppc\ to accelerate models loading in LLM inference. To the best of our knowledge, \mfs\ is the first file system to support dynamic generation and switching of cache policies.
+
+%\mfs\ runs upon any kernel file system that stores the model, and it can automatically generate and execute a specific optimized cache policy for each inference service.
+%When the inference service runs for the first time, \mfs\ collects and stores the corresponding I/O trace, which includes the I/O information of location, order, and NUMA topology for each inference worker.
+%Based on the existing trace, \mfs\ uses three techniques to execute the cache policy in subsequent model loading:
+%1) I/O aggregation and overlapping -- the loader can accurately predict subsequent requests, thereby using large I/Os and bubble filling to improve bandwidth utilization.
+%2) Memory layout awareness -- the weights of the LLM model are placed on device-affine NUMA nodes to improve host-to-device efficiency.
+%3) ``Burn'' after loading -- the weights in the host memory can be reclaimed immediately after being loaded to device, reducing the memory footprint.
+
+
+
+
+%We implement \ppc\ and \mfs, and evaluate their benefits on five mainstream models.
+We evaluate \mfs\ (and \ppc) on five mainstream models and the results show that model loading latency in \mfs\ is reduced by up to 79\% and 74\% in memory-rich and memory-constrained scenarios, respectively, compared to existing compatible and incompatible optimization solutions.
+In the elastic inference scenario, \mfs\ achieves up to 36\% improvement in throughput over other tested solutions.
+%\mfs\ has also been deployed in our industrial product.
+
+\fi
+
+
+
+
+
+
+ 
+
