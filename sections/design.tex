@@ -73,7 +73,7 @@ A typical workflow consists of five steps:
 
 %Existing solutions treat I/Os within a specific subtree over a deterministic time interval as a single agent event (checkpoint). However, this abstraction is suitable for only a limited range of scenarios, thereby constraining their rollback capabilities.
 The key to enhancing the rollback capability is the ability to precisely capture I/O at the granularity of agent events, which requires the kernel to be aware of I/O behavior originating from the agent.
-In mainstream agents (\eg, Claude Code, OpenClaw), sessions rely on a main task (process/thread) to bootstrap and execute control-plane logic, while I/Os are triggered by the main task -- either directly or indirectly (\eg, via \texttt{bash}).
+In mainstream agents (\eg, \texttt{CC}, OpenClaw), sessions rely on a main task (process/thread) to bootstrap and execute control-plane logic, while I/Os are triggered by the main task -- either directly or indirectly (\eg, via \texttt{bash}).
 %The I/O capture mechanism in \ans\ leverages this task architecture. 
 Following this execution model, the core idea of I/O capture in \ans\ is to obtain the current event tag from the agent main task (through the integrator) and propagate it to causally related tasks during event execution.
 As a result, the event attribution of each I/O can be determined from the event tag of the task that triggers it.
@@ -483,7 +483,8 @@ Crash consistency is divided into two dimensions.
 \label{ss:inter}
 \vspace{-5pt}
 
-We integrate \ans\ into two mainstream agents, Claude Code and OpenClaw.
+%We integrate \ans\ into two mainstream agents, Claude Code and OpenClaw.
+We integrate \ans\ into representative agent scenarios, coding (\texttt{CC}) and personal assistant (OpenClaw).
 %The integration of these two agents essentially maps agent runtime events to the checkpoint period of AgentNS and provides a restore tool embedded within the agent for the user.
 %The integrator is implemented based on the native hook mechanism of the agents, allowing third-party developers to non-intrusively inject custom processing logic into the agent workflow.
 The integrator is designed based on the hook and tool mechanisms natively provided by the agent, without requiring intrusive modifications to the agent framework.

@@ -40,7 +40,7 @@ plot 'email.dat' using  ($4/100):xtic(1) ls 4 t 'LLM' fs pattern 6, \
 
 set origin 0, 0.66
 set size 0.56, 0.38
-set title "(a) OpenClaw/Email" offset -1, -0.7 font ",10" 
+set title "(a) Assistant/Email" offset -1, -0.7 font ",10" 
 set key at 6.5, 10 font ",10" spacing 0.9 samplen 2 invert 
 unset key
 # maxrows 1 width -6.5
@@ -76,7 +76,7 @@ plot 'mysql.dat' using ($4/100):xtic(1) ls 4 t 'LLM' fs pattern 6, \
 
 set origin 0.48, 0.66
 set size 0.56, 0.38
-set title "(b) Claude Code/PGSQL Tuning" offset -1, -0.7 font ",10" 
+set title "(b) Coding/PGSQL Tuning" offset -1, -0.7 font ",10" 
 #set key at 5.7, 30 font ",10" spacing 0.9 samplen 2 invert
 set yrange [10:30]
 set ytics 10

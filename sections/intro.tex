@@ -89,12 +89,12 @@ Together, these optimizations execute expensive operations of the rollback mecha
 %Its two major costs are copying old data before writes and replaying logged data during restoration. \ans\ addresses these costs with pipeline logging and preview-based restoration, respectively. Pipeline logging copies old data into the undo log and concurrently writes data whose old versions have already been logged, reducing the combined overhead of writes and checkpoints. Preview-based restoration builds a view of the target state from the undo log and exposes it to front-end I/O while replaying old data in the background.
 
 
-We implement \ans\ and integrate it into two mainstream agents (Claude Code and OpenClaw), and conduct a comprehensive evaluation.
+We implement \ans\ and integrate it into widely deployed agents (such as OpenClaw), and conduct a comprehensive evaluation.
 Regarding rollback coverage, \ans\ achieves a success rate of 91.5\% on \rb, surpassing existing typical solutions by at least 42.3 percentage points.
 In terms of end-to-end performance, \ans\ achieves up to 92.1\% of native file system write performance, while maintaining microsecond-level C/R latency.
 %In real-world agent applications for email archiving and database tuning, \ans\ achieves an end-to-end performance improvement of up to 11.9\% compared to other tested solutions, while successfully rolling back in unexpected scenarios.
 %In real-world agent applications for email archiving and database tuning, \ans\ achieves an end-to-end performance improvement of 10.2\% to 916.6\% compared to other tested solutions, while successfully rolling back in unexpected scenarios.
-In real-world email archiving (OpenClaw) and database tuning (Claude Code) applications, \ans\ successfully rolls back unintended I/Os while achieving a 1.1$\times$ to 10.2$\times$ end-to-end speedup over the other tested solutions.
+In real-world email archiving and database tuning applications, \ans\ successfully rolls back unintended I/Os while achieving a 1.1$\times$ to 10.2$\times$ end-to-end speedup over the other tested solutions.
 
 
 

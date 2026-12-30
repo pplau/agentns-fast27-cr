@@ -39,7 +39,8 @@ Existing studies lack a quantitative evaluation of rollback mechanisms for agent
 %Existing studies lack a quantitative evaluation of rollback mechanisms for agent workloads. We introduce \rb, a benchmark specifically designed to evaluate rollback capability and end-to-end impact of rollback mechanisms.
 %It consists of three components: 
 %A load generator is responsible for constructing the corresponding task prompts based on a given test cases; an agent adapter integrates the rollback system into the agent framework (Claude Code is used in this experiment); and a validator determines the success of the rollback by comparing file states before I/O execution and after the rollback. Furthermore, to ensure that I/O operations conform precisely to case requirements, \rb\ encapsulates all operations into executable files, with the exception of simple write tasks that require no LLM-generated code. For those tasks, the prompt instructs the LLM to invoke deterministic bash calls.
-For rollback capability, \rb\ generates prompts for a broad set of representative agent I/O cases, executes them in Claude Code with the target rollback mechanism, and validates each result by comparing file/directory states before execution and after rollback. To minimize LLM uncertainty, \rb\ predefines the I/O logic in executable scripts, so the agent only needs to run them without generating code.
+For rollback capability, \rb\ generates prompts for a broad set of representative agent I/O cases, executes them in an agent with the target rollback mechanism, and validates each result by comparing file/directory states before execution and after rollback.
+To minimize LLM uncertainty, \rb\ predefines the I/O logic in executable scripts, so the agent only needs to run them without generating code.
 For end-to-end impact, \rb\ divides a sequential stream of file writes into batches, checkpoints before each batch, restores the pre-write state afterward, and measures the total latency across writes and C/R under varying checkpoint frequencies.
 
 %\vspace{5pt}
@@ -52,8 +53,7 @@ Due to the complexity of agent behavior, exhaustively verifying all I/O cases is
 Table~\ref{testset} shows the dimensions of the test cases, which are divided into two categories: intra-session (describing I/O behavior within a session) and inter-session (describing behavior between sessions).
 \rb\ takes the Cartesian product of behaviors across each category, selects the simplest set of behaviors (supported by all systems) to associate with another dimension, and subsequently filters out scenarios unsupported by the agent framework (\eg, the agent main task only performs write), ultimately yielding a test set comprising 118 cases.
 
-
-We analyze \pcpy, YoloFS, and Btrfs, which represent the ``Pre-Copy'', ``Stacked FS'', and ``Snapshot FS'' solutions, respectively. 
+Using the representative coding agent (\texttt{CC}) as an example, we analyze \pcpy, YoloFS, and Btrfs, which represent the ``Pre-Copy'', ``Stacked FS'', and ``Snapshot FS'' solutions, respectively. 
 %Snapshot file systems are not considered because they do not provide a general-purpose rollback mechanism.
 %BranchFS is a FUSE-based file system file system that utilizes a Copy-on-Write mechanism to implement checkpoint and restore for a given subtree. 
 %Btrfs is a kernel file system that provides snapshot functionality.

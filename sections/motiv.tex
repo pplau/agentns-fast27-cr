@@ -33,7 +33,8 @@
 
 %[What is agents. Claude/opencode/openclaw/...]
 An agent is an autonomous system that leverages a large language model (LLM) to plan and take actions to achieve a specific goal. 
-Agents are widely used in various fields, such as vibe coding (\eg, Claude Code~\cite{claude_code}, Codex~\cite{codex_agent}, OpenCode~\cite{opencode}) and personal assistance (\eg, OpenClaw~\cite{openclaw}, Hermes~\cite{hermes_agent}). 
+Agents are widely used in various fields, such as vibe coding (\eg, Claude Code (\texttt{CC}))~\cite{claude_code}, Codex~\cite{codex_agent}, OpenCode~\cite{opencode}) and personal assistance (\eg, OpenClaw~\cite{openclaw}, Hermes~\cite{hermes_agent}).
+%Among these, Claude Code is a representative coding agent, and OpenClaw is a representative personal assistant agent.
 %Mainstream agents adopt the ReAct (reasoning and acting) model~\cite{}, and they mainly consist of two layers: LLM service and harness, which are used for action decision-making and action execution, respectively.
 %
 However, the inherent uncertainty of LLMs means that agents cannot always perform operations as expected~\cite{hallucination_tois_25,hallucination_csur_23,toolbehonest_emnlp_24,agent_risks_iclr_24}, which includes two situations:
@@ -90,7 +91,7 @@ Existing rollback mechanisms can be categorized into three types:
 %[1.pre-copy mechanisms: rewind, git ..]
 \textit{\textbf{Pre-Copy.}}
 These solutions are implemented on top of file systems, which copy data to backup files before it is modified.
-For example, Rewind is the built-in rollback tool in Claude Code that provides C/R for files directly modified by the agent framework; Git relies on version control to provide C/R for code.
+For example, Rewind is the built-in rollback tool in \texttt{CC} that provides C/R for files directly modified by the agent framework; Git relies on version control to provide C/R for code.
 %For this type, the old data is copied to backup files before modification. Typical solutions include rollback tools built into the agent (\eg, \texttt{/rewind} in Claude Code) and \texttt{git}.
 They offer strong file system compatibility and minimal impact on file operations. 
 %as they are implemented by directly invoking native system calls.
